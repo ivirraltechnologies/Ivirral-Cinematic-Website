@@ -121,8 +121,8 @@ function App() {
       chapterPanels.forEach((panel, index) => {
         if (index === 0) return;
         storyTimeline
-          .to(chapterPanels[index - 1], { autoAlpha: 0, y: -24, duration: 0.8, ease: "none" }, index - 1)
-          .fromTo(panel, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "none" }, index - 1);
+          .to(chapterPanels[index - 1], { autoAlpha: 0, y: -24, duration: 0.8, ease: "none" }, index * 0.75)
+          .fromTo(panel, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "none" }, index * 0.75);
       });
     });
     return () => ctx.revert();
