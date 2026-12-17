@@ -107,6 +107,23 @@ function App() {
           scrollTrigger: { trigger: element, start: "top 86%", once: true },
         });
       });
+      const chapterPanels = gsap.utils.toArray(".chapter-copy");
+      gsap.set(chapterPanels, { autoAlpha: 0, y: 28 });
+      gsap.set(chapterPanels[0], { autoAlpha: 1, y: 0 });
+      const storyTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".journey-section",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1.1,
+        },
+      });
+      chapterPanels.forEach((panel, index) => {
+        if (index === 0) return;
+        storyTimeline
+          .to(chapterPanels[index - 1], { autoAlpha: 0, y: -24, duration: 0.8, ease: "none" }, index - 1)
+          .fromTo(panel, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "none" }, index - 1);
+      });
     });
     return () => ctx.revert();
   }, []);
