@@ -1,0 +1,26 @@
+:root {
+  font-family: "Manrope", sans-serif;
+  color: #f5f7fb;
+  background: #07111f;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --navy: #07111f;
+  --navy-soft: #0b192b;
+  --blue: #438be8;
+  --blue-light: #9acbff;
+  --orange: #f58220;
+  --muted: #93a2b8;
+  --line: rgba(164, 190, 224, 0.15);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--navy); }
+body { margin: 0; min-width: 320px; background: var(--navy); }
+body, button, a { font-family: "Manrope", sans-serif; }
+a { color: inherit; text-decoration: none; }
+button, a { -webkit-tap-highlight-color: transparent; }
+::selection { color: white; background: rgba(67, 139, 232, 0.55); }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
