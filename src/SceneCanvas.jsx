@@ -223,9 +223,14 @@ export default function SceneCanvas() {
       const g = new THREE.Group(); g.position.z = room.z; world.add(g);
       const s = room.side, inner = s * 3.12, outer = s * 10.1, center = s * 6.55;
       const accent = index % 2 ? mat.blue : mat.orange;
-      box(g, 7.1, .2, 10.2, mat.floor, s * 6.55, -3.05, 0);
-      box(g, 7.1, .18, 10.2, mat.wall, s * 6.55, 4.72, 0);
-      box(g, .2, 7.75, 10.2, mat.wall, outer, .75, 0);
+      const roomFloor = room.kind === "reception" || room.kind === "meeting" ? mat.oak
+        : room.kind === "web" || room.kind === "product" ? mat.carpet
+        : room.kind === "server" ? mat.dark : mat.floor;
+      const roomWall = room.kind === "server" || room.kind === "automation" ? mat.dark
+        : room.kind === "reception" || room.kind === "meeting" ? mat.warmWall : mat.plaster;
+      box(g, 7.1, .2, 10.2, roomFloor, s * 6.55, -3.05, 0);
+      box(g, 7.1, .18, 10.2, roomWall, s * 6.55, 4.72, 0);
+      box(g, .2, 7.75, 10.2, roomWall, outer, .75, 0);
       box(g, 7.1, 7.75, .2, mat.wall, center, .75, -5.1);
       box(g, 7.1, 7.75, .2, mat.wall, center, .75, 5.1);
       box(g, .075, 6.8, 2.5, mat.glass, inner, .72, -3.75, false);
@@ -235,14 +240,50 @@ export default function SceneCanvas() {
       box(g, .16, 5.6, .16, mat.metal, inner, -.05, -3.05);
       box(g, .16, 5.6, .16, mat.metal, inner, -.05, 3.05);
       makeSign(g, room.name, inner + s * .1, 3.52, 0, s);
-      const roomLight = new THREE.PointLight(index === 5 ? 0xffd2a0 : 0x5da9ed, 46, 18);
-      roomLight.position.set(center, 3, 0); g.add(roomLight);
+      const lightColor = room.kind === "server" ? 0x76baff
+        : room.kind === "meeting" || room.kind === "reception" ? 0xffd3a0
+        : room.kind === "automation" ? 0x8cb6d7 : 0xe4efff;
+      const roomLight = new THREE.PointLight(lightColor, room.kind === "server" ? 34 : 28, 17);
+      roomLight.position.set(center, 3.4, 0); g.add(roomLight);
+      // Architectural ceiling coves, recessed downlights and skirting make rooms feel built, not assembled.
+      box(g, 6.85, .12, .12, mat.dark, center, 4.52, -4.72, false);
+      box(g, 6.85, .12, .12, mat.dark, center, 4.52, 4.72, false);
+      for (let lightIndex = 0; lightIndex < 4; lightIndex++) {
+        const lx = center - 2.55 + lightIndex * 1.7;
+        cylinder(g, .17, .17, .045, mat.white, lx, 4.57, 0);
+      }
+      box(g, 7.0, .16, .12, mat.dark, center, -2.91, -4.94, false);
+      box(g, 7.0, .16, .12, mat.dark, center, -2.91, 4.94, false);
 
       // Every room gets a distinct architectural feature and a fuller furniture plan.
+      if (room.kind === "reception" || room.kind === "meeting") {
+        // Full-height glazed outer facade with mullions and soft daylight.
+        box(g, .055, 5.6, 7.6, mat.glass, outer - s * .12, .7, 0, false);
+        for (let mullion = -2; mullion <= 2; mullion++) {
+          box(g, .09, 5.8, .09, mat.metal, outer - s * .18, .7, mullion * 1.45, false);
+        }
+        box(g, .1, .1, 7.7, mat.metal, outer - s * .18, -2.15, 0, false);
+        box(g, .1, .1, 7.7, mat.metal, outer - s * .18, 3.45, 0, false);
+      } else if (room.kind === "web" || room.kind === "product") {
+        // Felt acoustic panels and wall-mounted pinboards behind the work pods.
+        for (let panel = 0; panel < 4; panel++) {
+          box(g, .08, 1.35, 1.1, panel % 2 ? mat.blue : mat.dark, outer - s * .14, 1.4, -3.4 + panel * 2.1, false);
+        }
+      } else if (room.kind === "automation") {
+        // Technical control wall with neatly framed process bays.
+        for (let panel = 0; panel < 5; panel++) {
+          const px = center - 2.8 + panel * 1.4;
+          box(g, .06, 2.2, 1.05, mat.blackGlass, outer - s * .13, 1.6, -3.5 + panel * 1.7, false);
+          box(g, .035, .035, .58, mat.cyan, outer - s * .08, 1.8, -3.5 + panel * 1.7, false);
+        }
+      }
+
       if (room.kind === "reception") {
         // Lounge seating, welcome desk, planters and branded feature wall.
-        box(g, 4.2, 1.0, 1.25, mat.metal, center, -1.92, -1.0);
-        box(g, 4.0, .76, 1.12, mat.dark, center, -1.78, -1.0);
+        box(g, 4.2, 1.0, 1.25, mat.oak, center, -1.92, -1.0);
+        box(g, 4.0, .76, 1.12, mat.walnut, center, -1.78, -1.0);
+        box(g, 3.8, .06, 1.16, mat.white, center, -1.38, -1.0);
+        for (let slat = 0; slat < 13; slat++) box(g, .045, 2.3, .08, mat.oak, center - 2.8 + slat * .46, .75, -4.95);
         box(g, 2.6, .045, .025, mat.orange, center, -1.57, -.41, false);
         box(g, 1.8, 2.65, .2, mat.metal, center, .6, -4.3);
         box(g, 1.62, 2.48, .06, mat.dark, center, .6, -4.17);
@@ -252,18 +293,24 @@ export default function SceneCanvas() {
           cylinder(g, .09, .14, 1.35, mat.metal, px, -1.78, 2.6);
           for (let leaf = 0; leaf < 5; leaf++) sphere(g, .24, mat.blue, px + Math.cos(leaf * 1.25) * .35, -1.05 + (leaf % 2) * .3, 2.6 + Math.sin(leaf * 1.25) * .3, .65, 1.5, .55);
         }
-        box(g, 1.45, .6, .8, mat.dark, center - 2, -2.3, .7);
-        box(g, 1.45, .6, .8, mat.dark, center + 2, -2.3, .7);
+        box(g, 1.45, .6, .8, mat.walnut, center - 2, -2.3, .7);
+        box(g, 1.45, .6, .8, mat.walnut, center + 2, -2.3, .7);
+        box(g, 1.55, .12, .9, mat.oak, center - 2, -1.96, .7);
+        box(g, 1.55, .12, .9, mat.oak, center + 2, -1.96, .7);
         makeRobot(g, center + .2, -3.35, -.5, "talk", .92);
       } else if (room.kind === "web" || room.kind === "product") {
         // Work pods with desk, ergonomic chairs, monitors and laptop screens.
         for (let desk = 0; desk < 3; desk++) {
           const dx = center - 2.25 + desk * 2.25, dz = desk === 1 ? -1.25 : 1.5;
-          box(g, 1.9, .13, 1.2, mat.metal, dx, -1.85, dz);
+          box(g, 1.9, .13, 1.2, mat.oak, dx, -1.85, dz);
+          box(g, .07, .95, .75, mat.dark, dx - .82, -2.38, dz);
+          box(g, .07, .95, .75, mat.dark, dx + .82, -2.38, dz);
           box(g, .11, 1.05, .11, mat.dark, dx - .75, -2.4, dz);
           box(g, .11, 1.05, .11, mat.dark, dx + .75, -2.4, dz);
           addMonitor(g, dx, -.92, dz - .35, 1.25, .82, room.kind === "product");
           addLaptop(g, dx + .5, -1.72, dz + .22);
+          box(g, .32, .035, .22, mat.dark, dx - .48, -1.75, dz + .2);
+          cylinder(g, .07, .07, .12, mat.metal, dx + .78, -1.72, dz - .15);
           cylinder(g, .36, .42, .14, mat.dark, dx, -2.42, dz + 1.0);
           cylinder(g, .08, .1, .82, mat.metal, dx, -2.0, dz + 1.0);
           box(g, .58, .66, .16, mat.dark, dx, -1.52, dz + 1.2);
