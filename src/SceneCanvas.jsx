@@ -422,14 +422,14 @@ export default function SceneCanvas() {
       lookPoints.push(new THREE.Vector3(tx, ty, tz));
     };
     addCameraStep(0, -1.3, 13, 0, -1.25, 7);
-    roomData.forEach((room, i) => {
-      const s = room.side, z = room.z;
-      addCameraStep(0, -1.3, z + 2.8, s * 2.8, -1.25, z + 1.8);
-      addCameraStep(s * 3.8, -1.3, z + 1.8, s * 6.2, -1.255, z + 1.2);
-      addCameraStep(s * 5.8, -1.3, z + .8, s * 8.2, 1.5, z - .3);
-      addCameraStep(s * 6.3, -1.3, z - 1.0, s * 7.8, 1.5, z - 3.5);
-      addCameraStep(s * 5.3, -1.3, z + .4, 0, -1.25, z + 2.8);
-      addCameraStep(s * 3.0, -1.3, z + -1.25, 0, -1.25, z - 2.0);
+    roomData.forEach((room) => {
+      const side = room.side, z = room.z;
+      addCameraStep(0, -1.3, z + 2.8, side * 2.8, -1.25, z + 1.8);
+      addCameraStep(side * 3.8, -1.3, z + 1.8, side * 6.2, -1.25, z + 1.2);
+      addCameraStep(side * 5.8, -1.3, z + .8, side * 8.2, -1.25, z - .3);
+      addCameraStep(side * 6.3, -1.3, z - 1.0, side * 7.8, -1.25, z - 3.5);
+      addCameraStep(side * 5.3, -1.3, z + .4, 0, -1.25, z + 2.8);
+      addCameraStep(side * 3.0, -1.3, z + 1.4, 0, -1.25, z - 2.0);
       addCameraStep(0, -1.3, z - 3.0, 0, -1.25, z - 7.0);
     });
     addCameraStep(0, -1.3, -67, 0, -1.25, -73);
