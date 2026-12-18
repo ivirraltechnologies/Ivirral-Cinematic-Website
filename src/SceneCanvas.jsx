@@ -213,10 +213,10 @@ export default function SceneCanvas() {
     const roomData = [
       { name: "Reception", z: 3, side: 1, kind: "reception" },
       { name: "Web Studio", z: -9, side: -1, kind: "web" },
-      { name: "Product Lab", z: -21, side: 1, kind: "product" },
+      { name: "Application Engineering", z: -21, side: 1, kind: "product" },
       { name: "Automation Lab", z: -33, side: -1, kind: "automation" },
-      { name: "Infrastructure", z: -45, side: 1, kind: "server" },
-      { name: "Client Room", z: -57, side: -1, kind: "meeting" }
+      { name: "Infrastructure & Technology", z: -45, side: 1, kind: "server" },
+      { name: "Client Meeting Room", z: -57, side: -1, kind: "meeting" }
     ];
 
     roomData.forEach((room, index) => {
@@ -297,7 +297,7 @@ export default function SceneCanvas() {
         box(g, 1.45, .6, .8, mat.walnut, center + 2, -2.3, .7);
         box(g, 1.55, .12, .9, mat.oak, center - 2, -1.96, .7);
         box(g, 1.55, .12, .9, mat.oak, center + 2, -1.96, .7);
-        makeRobot(g, center + .2, -3.35, -.5, "talk", .92);
+        makeRobot(g, center + .2, -3.35, -.5, "welcome", .92);
       } else if (room.kind === "web" || room.kind === "product") {
         // Work pods with desk, ergonomic chairs, monitors and laptop screens.
         for (let desk = 0; desk < 3; desk++) {
@@ -314,7 +314,7 @@ export default function SceneCanvas() {
           cylinder(g, .36, .42, .14, mat.dark, dx, -2.42, dz + 1.0);
           cylinder(g, .08, .1, .82, mat.metal, dx, -2.0, dz + 1.0);
           box(g, .58, .66, .16, mat.dark, dx, -1.52, dz + 1.2);
-          makeRobot(g, dx, -3.0, dz + .8, "sit", .82 + (desk % 2) * .05);
+          makeRobot(g, dx, -3.0, dz + .8, room.kind === "web" ? "type" : "review", .82 + (desk % 2) * .05);
         }
         addMonitor(g, center, 1.55, -4.35, 3.5, 1.85, true);
         box(g, 4.8, .12, .65, mat.dark, center, -2.45, -4.05);
@@ -330,8 +330,9 @@ export default function SceneCanvas() {
         }
         box(g, 4.8, .32, .75, mat.metal, center, -2.62, 2.25);
         for (let i = 0; i < 8; i++) cylinder(g, .12, .12, .7, mat.dark, center - 2.0 + i * .57, -2.39, 2.25, Math.PI / 2);
-        makeRobot(g, center - 1.5, -3.35, .2, "walk", .9);
+        makeRobot(g, center - 1.5, -3.35, .2, "monitor", .9);
         makeRobot(g, center + 1.6, -3.35, 1.25, "talk", .9);
+        makeRobot(g, center + .15, -3.35, 2.45, "talk", .86, 1);
       } else if (room.kind === "server") {
         // A dedicated, illuminated rack aisle with raised floor and cooling units.
         box(g, 6.2, .18, 8.8, mat.dark, center, -2.86, 0);
@@ -347,7 +348,7 @@ export default function SceneCanvas() {
             for (let led = 0; led < 3; led++) sphere(g, .025, mat.cyan, x + .28 + led * .12, y, .75, 1, 1, .4);
           }
         }
-        makeRobot(g, center - 2.35, -3.35, 3.05, "walk", .85);
+        makeRobot(g, center - 2.35, -3.35, 3.05, "monitor", .85);
         addMonitor(g, center, 1.45, -4.45, 2.8, 1.55, true);
       } else if (room.kind === "meeting") {
         // Boardroom with long table, eight chairs, presentation wall and collaborative robot group.
@@ -438,13 +439,36 @@ export default function SceneCanvas() {
           r.armL.rotation.x = -r.legL.rotation.x * .55;
           r.armR.rotation.x = -r.legR.rotation.x * .55;
           r.root.position.y = r.baseY + Math.abs(wave) * .035;
-        } else if (r.pose === "sit") {
-          r.armL.rotation.x = -1.08 + Math.sin(time * 4 + r.phase) * .06;
-          r.armR.rotation.x = -1.08 + Math.cos(time * 4.3 + r.phase) * .06;
-          r.head.rotation.x = Math.sin(time * .7 + r.phase) * .035;
+        } else if (r.pose === "sit" || r.pose === "type" || r.pose === "review") {
+          // Seated work: alternating keystrokes, screen checks and subtle posture shifts.
+          const typing = Math.sin(time * 5.2 + r.phase);
+          r.armL.rotation.x = -1.08 + typing * .09;
+          r.armR.rotation.x = -1.08 + Math.cos(time * 5.7 + r.phase) * .09;
+          r.armL.rotation.z = -.08 + Math.sin(time * 2.1 + r.phase) * .035;
+          r.armR.rotation.z = .08 + Math.cos(time * 2.3 + r.phase) * .035;
+          r.head.rotation.x = (r.pose === "review" ? -.06 : 0) + Math.sin(time * .75 + r.phase) * .045;
+          r.head.rotation.y = Math.sin(time * .48 + r.phase) * .055;
+          r.root.rotation.z = Math.sin(time * .65 + r.phase) * .012;
+        } else if (r.pose === "monitor") {
+          // Systems operator looks between equipment and status displays.
+          r.armL.rotation.x = -.18 + Math.sin(time * 1.1 + r.phase) * .08;
+          r.armR.rotation.x = -.52 + Math.sin(time * 1.45 + r.phase) * .16;
+          r.armR.rotation.z = -.18 + Math.sin(time * 1.3 + r.phase) * .12;
+          r.head.rotation.y = Math.sin(time * .55 + r.phase) * .2;
+          r.head.rotation.x = Math.sin(time * .8 + r.phase) * .035;
+        } else if (r.pose === "welcome") {
+          // Reception greeting with a relaxed, repeating welcome gesture.
+          r.armL.rotation.x = -.12 + Math.sin(time * 1.4 + r.phase) * .06;
+          r.armR.rotation.x = -.28 + Math.sin(time * 1.7 + r.phase) * .12;
+          r.armR.rotation.z = -.72 + Math.sin(time * 1.6 + r.phase) * .1;
+          r.head.rotation.y = Math.sin(time * .45 + r.phase) * .13;
+          r.head.rotation.x = Math.sin(time * .8 + r.phase) * .025;
         } else {
+          // Collaborative discussion with alternating gestures and attentive head movement.
           r.armL.rotation.z = -.45 + Math.sin(time * 1.8 + r.phase) * .12;
           r.armR.rotation.z = .45 - Math.sin(time * 1.8 + r.phase) * .12;
+          r.armL.rotation.x = -.12 + Math.sin(time * 1.5 + r.phase) * .12;
+          r.armR.rotation.x = -.12 + Math.cos(time * 1.6 + r.phase) * .12;
           r.head.rotation.y = Math.sin(time * .8 + r.phase) * .12;
           r.head.rotation.x = Math.sin(time * 1.1 + r.phase) * .04;
         }
