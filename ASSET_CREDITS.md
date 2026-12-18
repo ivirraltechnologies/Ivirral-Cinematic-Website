@@ -19,3 +19,14 @@ The engineering-room office furniture set is from the Downtown Office Interiors 
 
 - https://3dassets.dev/packs/downtown-office-interiors
 - Licence: https://creativecommons.org/publicdomain/zero/1.0/
+
+## Office environment and furniture
+
+The following environment sets are provided by 3DAssets.dev under CC0 1.0 Universal and have been scaled and arranged for the Ivirral Technologies rooms:
+
+- Office Lobby: https://3dassets.dev/assets/office-lobby-and-facilities-office-lobby-a6a9c028-starter-scene
+- Downtown Office Interiors workstation floor: https://3dassets.dev/packs/downtown-office-interiors
+- Comms and Server Room: https://3dassets.dev/assets/office-lobby-and-facilities-comms-room-cf8b9842
+- Glazed Boardroom: https://3dassets.dev/assets/downtown-office-interiors-glazed-boardroom-5c7c7a97
+
+Licence: https://creativecommons.org/publicdomain/zero/1.0/
