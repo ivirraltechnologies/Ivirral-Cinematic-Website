@@ -67,7 +67,6 @@ export default function SceneCanvas() {
       ctx.fillStyle = "#f58220";
       ctx.fillRect(24, 25, 5, 78);
       ctx.fillStyle = "#eaf3fc";
-      ctx.font = "600  thirtypx Arial";
       ctx.font = "600 30px Arial";
       ctx.fillText(label.toUpperCase(), 52, 76);
       ctx.fillStyle = "#83b7f2";
@@ -247,7 +246,7 @@ export default function SceneCanvas() {
     let pointerY = 0;
     const onScroll = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      targetProgress = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
+      targetProgress = 0.12 + THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1) * 0.8;
     };
     const onPointer = (event) => {
       if (reducedMotion) return;
