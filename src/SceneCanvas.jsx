@@ -12,7 +12,7 @@ export default function SceneCanvas() {
     if(!el)return;
     const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const scene=new THREE.Scene();
-    const camera=new THREE.PerspectiveCamera(34,1,.1,120);
+    const camera=new THREE.PerspectiveCamera(window.innerWidth<700?43:34,1,.1,120);
     camera.position.set(0,.15,15.5);
     const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"high-performance"});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));
@@ -124,7 +124,7 @@ export default function SceneCanvas() {
     const cameraRig=new THREE.Group();scene.add(cameraRig);cameraRig.add(camera);
     const resize=()=>{
       const w=el.clientWidth||1,h=el.clientHeight||1;
-      camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+      camera.aspect=w/h;camera.fov=window.innerWidth<700?43:34;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
     };
     const observer=new ResizeObserver(resize);observer.observe(el);resize();
     let pointerX=0,pointerY=0;
