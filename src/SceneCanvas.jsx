@@ -15,17 +15,27 @@ export default function SceneCanvas() {
     scene.fog = new THREE.Fog(0x07101b, 28, 105);
 
     const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 220);
-    camera.position.set(0, 1.5, 13);
+    camera.position.set(0, -1.3, 13);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     element.appendChild(renderer.domElement);
 
     scene.add(new THREE.HemisphereLight(0xf2eee6, 0x353b40, 1.85));
     const key = new THREE.DirectionalLight(0xfff0dc, 2.8);
     key.position.set(-9, 14, 12);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.near = .5;
+    key.shadow.camera.far = 150;
+    key.shadow.camera.left = -24;
+    key.shadow.camera.right = 24;
+    key.shadow.camera.top = 18;
+    key.shadow.camera.bottom = -90;
     scene.add(key);
     const fill = new THREE.DirectionalLight(0xb4cde2, .75);
     fill.position.set(8, 7, -24);
@@ -34,8 +44,8 @@ export default function SceneCanvas() {
     const world = new THREE.Group();
     scene.add(world);
     const mat = {
-      floor: new THREE.MeshStandardMaterial({ color: 0x555b60, metalness: .08, roughness: .82 }),
-      wall: new THREE.MeshStandardMaterial({ color: 0x737b82, metalness: .06, roughness: .86 }),
+      floor: new THREE.MeshStandardMaterial({ color: 0x77736d, metalness: .02, roughness: .94 }),
+      wall: new THREE.MeshStandardMaterial({ color: 0xc2beb5, metalness: .01, roughness: .92 }),
       dark: new THREE.MeshStandardMaterial({ color: 0x0a1521, metalness: .48, roughness: .34 }),
       metal: new THREE.MeshStandardMaterial({ color: 0x65717a, metalness: .58, roughness: .38 }),
       glass: new THREE.MeshPhysicalMaterial({ color: 0xa9c6d7, metalness: .08, roughness: .12, transparent: true, opacity: .11, transmission: .5, thickness: .18 }),
@@ -48,7 +58,7 @@ export default function SceneCanvas() {
       glow: new THREE.MeshBasicMaterial({ color: 0xf58220 }),
       oak: new THREE.MeshStandardMaterial({ color: 0x76533a, roughness: .72 }),
       walnut: new THREE.MeshStandardMaterial({ color: 0x3d2b22, roughness: .62 }),
-      carpet: new THREE.MeshStandardMaterial({ color: 0x303943, roughness: .96 }),
+      carpet: new THREE.MeshStandardMaterial({ color: 0x45484a, roughness: .98 }),
       warmWall: new THREE.MeshStandardMaterial({ color: 0xaaa79f, roughness: .86 }),
       plaster: new THREE.MeshStandardMaterial({ color: 0xd4d0c6, roughness: .9 }),
       blackGlass: new THREE.MeshStandardMaterial({ color: 0x111b25, metalness: .35, roughness: .2 }),
@@ -142,12 +152,12 @@ export default function SceneCanvas() {
     };
     const makePerson = (parent, x, y, z, pose = "walk", scale = 1, variant = 0) => {
       const root = new THREE.Group();
-      root.position.set(x, y + .35, z);
+      root.position.set(x, y + (parent === world ? .3 : y > -3.1 ? .05 : .4), z);
       root.scale.setScalar(scale);
       root.rotation.y = pose === "welcome" ? 0 : Math.PI;
       parent.add(root);
       const person = {
-        root, pose, phase: people.length * 1.73, baseX: x, baseY: y + .35,
+        root, pose, phase: people.length * 1.73, baseX: x, baseY: y + (parent === world ? .3 : y > -3.1 ? .05 : .4),
         baseZ: z, scale, variant, mixer: null, model: null, actions: {}, activeAction: null
       };
       people.push(person);
@@ -188,7 +198,7 @@ export default function SceneCanvas() {
     };
 
     // Main corridor: proper ceiling, floor, architectural lighting and repeated door bays.
-    box(world, 5.8, .3, 88, mat.dark, 0, -3.2, -31);
+    box(world, 5.8, .3, 88, mat.carpet, 0, -3.2, -31);
     box(world, 5.8, .18, 88, mat.wall, 0, 4.95, -31);
     // Side walls are built in segments so each room has a real open doorway from the gallery.
     const wallRooms = [
@@ -218,7 +228,7 @@ export default function SceneCanvas() {
       box(world, .045, .025, 2.7, i % 6 === 0 ? mat.orange : mat.blue, -2.7, 4.52, z - 1.3, false);
       box(world, .045, .025, 2.7, mat.blue, 2.7, 4.52, z - 1.3, false);
       box(world, 5.5, .04, .12, mat.metal, 0, -2.98, z, false);
-      const ceilingLamp = box(world, 1.15, .045, .38, mat.cyan, 0, 4.56, z - 1.2, false);
+      const ceilingLamp = box(world, 1.15, .045, .38, mat.white, 0, 4.56, z - 1.2, false);
       ceilingLamp.material = mat.cyan;
     }
 
@@ -327,7 +337,7 @@ export default function SceneCanvas() {
           cylinder(g, .36, .42, .14, mat.dark, dx, -2.42, dz + 1.0);
           cylinder(g, .08, .1, .82, mat.metal, dx, -2.0, dz + 1.0);
           box(g, .58, .66, .16, mat.dark, dx, -1.52, dz + 1.2);
-          makePerson(g, dx, -3.0, dz + .8, room.kind === "web" ? "type" : "review", .82 + (desk % 2) * .05);
+          makePerson(g, dx, -3.0, dz + .8, room.kind === "web" ? "type" : "review", .82 + (desk % 2) * .05, desk % 4);
         }
         addMonitor(g, center, 1.55, -4.35, 3.5, 1.85, true);
         box(g, 4.8, .12, .65, mat.dark, center, -2.45, -4.05);
@@ -343,7 +353,7 @@ export default function SceneCanvas() {
         }
         box(g, 4.8, .32, .75, mat.metal, center, -2.62, 2.25);
         for (let i = 0; i < 8; i++) cylinder(g, .12, .12, .7, mat.dark, center - 2.0 + i * .57, -2.39, 2.25, Math.PI / 2);
-        makePerson(g, center - 1.5, -3.35, .2, "monitor", .9);
+        makePerson(g, center - 1.5, -3.35, .2, "monitor", .9, 4);
         makePerson(g, center + 1.6, -3.35, 1.25, "talk", .9);
         makePerson(g, center + .15, -3.35, 2.45, "talk", .86, 1);
       } else if (room.kind === "server") {
@@ -361,7 +371,7 @@ export default function SceneCanvas() {
             for (let led = 0; led < 3; led++) sphere(g, .025, mat.cyan, x + .28 + led * .12, y, .75, 1, 1, .4);
           }
         }
-        makePerson(g, center - 2.35, -3.35, 3.05, "monitor", .85);
+        makePerson(g, center - 2.35, -3.35, 3.05, "monitor", .85, 2);
         addMonitor(g, center, 1.45, -4.45, 2.8, 1.55, true);
       } else if (room.kind === "meeting") {
         // Boardroom with long table, eight chairs, presentation wall and collaborative robot group.
@@ -378,9 +388,9 @@ export default function SceneCanvas() {
         addMonitor(g, center, 1.48, -4.48, 3.6, 1.8, true);
         addLaptop(g, center - 1.25, -1.5, -.25);
         addLaptop(g, center + 1.15, -1.5, -.25);
-        makePerson(g, center - 1.55, -3.35, -1.0, "talk", .84);
-        makePerson(g, center, -3.35, 1.45, "talk", .84);
-        makePerson(g, center + 1.55, -3.35, -1.0, "talk", .84);
+        makePerson(g, center - 1.55, -3.35, -1.0, "talk", .84, 2);
+        makePerson(g, center, -3.35, 1.45, "talk", .84, 3);
+        makePerson(g, center + 1.55, -3.35, -1.0, "talk", .84, 4);
       }
     });
 
@@ -411,18 +421,18 @@ export default function SceneCanvas() {
       cameraPoints.push(new THREE.Vector3(x, y, z));
       lookPoints.push(new THREE.Vector3(tx, ty, tz));
     };
-    addCameraStep(0, 1.35, 13, 0, 1.4, 7);
+    addCameraStep(0, -1.3, 13, 0, -1.25, 7);
     roomData.forEach((room, i) => {
       const s = room.side, z = room.z;
-      addCameraStep(0, 1.35, z + 2.8, s * 2.8, 1.4, z + 1.8);
-      addCameraStep(s * 3.8, 1.35, z + 1.8, s * 6.2, 1.45, z + 1.2);
-      addCameraStep(s * 5.8, 1.35, z + .8, s * 8.2, 1.5, z - .3);
-      addCameraStep(s * 6.3, 1.35, z - 1.0, s * 7.8, 1.5, z - 3.5);
-      addCameraStep(s * 5.3, 1.35, z + .4, 0, 1.4, z + 2.8);
-      addCameraStep(s * 3.0, 1.35, z + 1.4, 0, 1.4, z - 2.0);
-      addCameraStep(0, 1.35, z - 3.0, 0, 1.4, z - 7.0);
+      addCameraStep(0, -1.3, z + 2.8, s * 2.8, -1.25, z + 1.8);
+      addCameraStep(s * 3.8, -1.3, z + 1.8, s * 6.2, -1.255, z + 1.2);
+      addCameraStep(s * 5.8, -1.3, z + .8, s * 8.2, 1.5, z - .3);
+      addCameraStep(s * 6.3, -1.3, z - 1.0, s * 7.8, 1.5, z - 3.5);
+      addCameraStep(s * 5.3, -1.3, z + .4, 0, -1.25, z + 2.8);
+      addCameraStep(s * 3.0, -1.3, z + -1.25, 0, -1.25, z - 2.0);
+      addCameraStep(0, -1.3, z - 3.0, 0, -1.25, z - 7.0);
     });
-    addCameraStep(0, 1.35, -67, 0, 1.4, -73);
+    addCameraStep(0, -1.3, -67, 0, -1.25, -73);
     const cameraPath = new THREE.CatmullRomCurve3(cameraPoints);
     const lookPath = new THREE.CatmullRomCurve3(lookPoints);
 
