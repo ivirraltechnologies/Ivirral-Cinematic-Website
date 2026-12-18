@@ -88,7 +88,7 @@ export default function SceneCanvas() {
 
     // Chapter two: a dimensional web surface, built from physical planes and light.
     const webScene = new THREE.Group();
-    webScene.position.set(-0.1, 0.2, -8.5);
+    webScene.position.set(-0.1, 0.2, 5.8);
     world.add(webScene);
     const webFrame = new THREE.Mesh(new THREE.BoxGeometry(5.8, 3.35, 0.12), materials.steel);
     webScene.add(webFrame);
@@ -106,7 +106,7 @@ export default function SceneCanvas() {
 
     // Chapter three: stacked application surfaces in the same material language.
     const appScene = new THREE.Group();
-    appScene.position.set(0.4, 0.25, -17.5);
+    appScene.position.set(0.4, 0.25, -2.5);
     world.add(appScene);
     for (let i = 0; i < 4; i++) {
       const card = new THREE.Mesh(new THREE.BoxGeometry(3.6 - i * 0.25, 2.35 - i * 0.15, 0.1), i === 0 ? materials.steel : materials.panel);
@@ -120,7 +120,7 @@ export default function SceneCanvas() {
 
     // Chapter four: a network that grows out of the architecture.
     const network = new THREE.Group();
-    network.position.set(0, 0.2, -27);
+    network.position.set(0, 0.2, -10.5);
     world.add(network);
     const nodes = [];
     const nodePositions = [[-2.6,0.8,0],[0,1.55,-0.2],[2.5,0.55,0],[-1.4,-1.1,-0.3],[1.25,-1.25,-0.2],[0,0,1.2]];
@@ -135,6 +135,26 @@ export default function SceneCanvas() {
       const link = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 24, 0.018, 6, false), index % 3 === 0 ? materials.orange : materials.blue);
       network.add(link);
     });
+
+
+    // Final chapter: the separate forms resolve into one quiet central monument.
+    const finale = new THREE.Group();
+    finale.position.set(0, 0.25, -18.2);
+    world.add(finale);
+    const monolith = new THREE.Mesh(new THREE.BoxGeometry(1.35, 4.6, 0.42), materials.steel);
+    monolith.position.set(0, 0, -0.4);
+    monolith.rotation.z = -0.08;
+    finale.add(monolith);
+    const monolithFace = new THREE.Mesh(new THREE.BoxGeometry(1.08, 4.28, 0.08), materials.panel);
+    monolithFace.position.set(0, 0, -0.14);
+    finale.add(monolithFace);
+    const monolithLine = new THREE.Mesh(new THREE.BoxGeometry(0.055, 3.1, 0.04), materials.orange);
+    monolithLine.position.set(0.28, 0, -0.08);
+    finale.add(monolithLine);
+    const finaleRing = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.025, 8, 140), materials.blue);
+    finaleRing.rotation.x = Math.PI / 2;
+    finaleRing.position.y = -1.8;
+    finale.add(finaleRing);
 
     // Distant architectural silhouettes anchor the scene; they never dissolve between sections.
     for (let i = 0; i < 34; i++) {
