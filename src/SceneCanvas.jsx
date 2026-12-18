@@ -146,8 +146,28 @@ export default function SceneCanvas() {
     // Main corridor: proper ceiling, floor, architectural lighting and repeated door bays.
     box(world, 5.8, .3, 88, mat.dark, 0, -3.2, -31);
     box(world, 5.8, .18, 88, mat.wall, 0, 4.95, -31);
-    box(world, .22, 8.2, 88, mat.wall, -2.92, .8, -31);
-    box(world, .22, 8.2, 88, mat.wall, 2.92, .8, -31);
+    // Side walls are built in segments so each room has a real open doorway from the gallery.
+    const wallRooms = [
+      { z: 3, side: 1 }, { z: -9, side: -1 }, { z: -21, side: 1 },
+      { z: -33, side: -1 }, { z: -45, side: 1 }, { z: -57, side: -1 }
+    ];
+    for (const side of [-1, 1]) {
+      const doors = wallRooms.filter((r) => r.side === side).map((r) => r.z).sort((a, b) => b - a);
+      let cursor = 13;
+      doors.forEach((doorZ) => {
+        const start = doorZ + 3.35;
+        const end = doorZ - 3.35;
+        if (cursor > start) {
+          const length = cursor - start;
+          box(world, .22, 8.2, length, mat.wall, side * 2.92, .8, (cursor + start) / 2);
+        }
+        cursor = end;
+      });
+      if (cursor > -73) {
+        const length = cursor + 73;
+        box(world, .22, 8.2, length, mat.wall, side * 2.92, .8, (cursor - 73) / 2);
+      }
+    }
     for (let i = 0; i < 24; i++) {
       const z = 10 - i * 3.65;
       box(world, 5.55, .09, .18, mat.metal, 0, 4.68, z);
