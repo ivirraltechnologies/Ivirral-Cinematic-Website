@@ -417,7 +417,12 @@ export default function SceneCanvas() {
     addRoomAsset("server", "https://cdn.3dassets.dev/assets/26336/v1/model.glb", 1);
     addRoomAsset("meeting", "https://cdn.3dassets.dev/assets/17067/v1/model.glb", 1);
 
-    // Two mobile assistants circulate through the gallery rather than remaining frozen props.
+    // Employees move between work areas inside the engineering and automation rooms.
+    makePerson(roomGroups.web, 6.55, -3.35, 3.15, "walk", .82, 5);
+    makePerson(roomGroups.product, 6.55, -3.35, 3.15, "walk", .82, 1);
+    makePerson(roomGroups.automation, 6.55, -3.35, 3.05, "walk", .84, 0);
+
+    // Office employees circulate through the gallery instead of remaining frozen props.
     const corridorWalkers = [makePerson(world, -.85, -3.35, 8, "walk", .9, 0), makePerson(world, .85, -3.35, -18, "walk", .88, 1)];
     corridorWalkers[0].root.rotation.y = Math.PI;
     corridorWalkers[1].root.rotation.y = 0;
