@@ -222,7 +222,7 @@ export default function SceneCanvas() {
         }
         box(g, 1.45, .6, .8, mat.dark, center - 2, -2.3, .7);
         box(g, 1.45, .6, .8, mat.dark, center + 2, -2.3, .7);
-        makeRobot(g, center + .2, -2.0, -.5, "talk", .92);
+        makeRobot(g, center + .2, -3.35, -.5, "talk", .92);
       } else if (room.kind === "web" || room.kind === "product") {
         // Work pods with desk, ergonomic chairs, monitors and laptop screens.
         for (let desk = 0; desk < 3; desk++) {
@@ -235,7 +235,7 @@ export default function SceneCanvas() {
           cylinder(g, .36, .42, .14, mat.dark, dx, -2.42, dz + 1.0);
           cylinder(g, .08, .1, .82, mat.metal, dx, -2.0, dz + 1.0);
           box(g, .58, .66, .16, mat.dark, dx, -1.52, dz + 1.2);
-          makeRobot(g, dx, -2.05, dz + .8, "sit", .82 + (desk % 2) * .05);
+          makeRobot(g, dx, -3.0, dz + .8, "sit", .82 + (desk % 2) * .05);
         }
         addMonitor(g, center, 1.55, -4.35, 3.5, 1.85, true);
         box(g, 4.8, .12, .65, mat.dark, center, -2.45, -4.05);
@@ -251,8 +251,8 @@ export default function SceneCanvas() {
         }
         box(g, 4.8, .32, .75, mat.metal, center, -2.62, 2.25);
         for (let i = 0; i < 8; i++) cylinder(g, .12, .12, .7, mat.dark, center - 2.0 + i * .57, -2.39, 2.25, Math.PI / 2);
-        makeRobot(g, center - 1.5, -2.05, .2, "walk", .9);
-        makeRobot(g, center + 1.6, -2.05, 1.25, "talk", .9);
+        makeRobot(g, center - 1.5, -3.35, .2, "walk", .9);
+        makeRobot(g, center + 1.6, -3.35, 1.25, "talk", .9);
       } else if (room.kind === "server") {
         // A dedicated, illuminated rack aisle with raised floor and cooling units.
         box(g, 6.2, .18, 8.8, mat.dark, center, -2.86, 0);
@@ -268,7 +268,7 @@ export default function SceneCanvas() {
             for (let led = 0; led < 3; led++) sphere(g, .025, mat.cyan, x + .28 + led * .12, y, .75, 1, 1, .4);
           }
         }
-        makeRobot(g, center - 2.35, -2.05, 3.05, "walk", .85);
+        makeRobot(g, center - 2.35, -3.35, 3.05, "walk", .85);
         addMonitor(g, center, 1.45, -4.45, 2.8, 1.55, true);
       } else if (room.kind === "meeting") {
         // Boardroom with long table, eight chairs, presentation wall and collaborative robot group.
@@ -285,14 +285,14 @@ export default function SceneCanvas() {
         addMonitor(g, center, 1.48, -4.48, 3.6, 1.8, true);
         addLaptop(g, center - 1.25, -1.5, -.25);
         addLaptop(g, center + 1.15, -1.5, -.25);
-        makeRobot(g, center - 1.55, -2.05, -1.0, "talk", .84);
-        makeRobot(g, center, -2.05, 1.45, "talk", .84);
-        makeRobot(g, center + 1.55, -2.05, -1.0, "talk", .84);
+        makeRobot(g, center - 1.55, -3.35, -1.0, "talk", .84);
+        makeRobot(g, center, -3.35, 1.45, "talk", .84);
+        makeRobot(g, center + 1.55, -3.35, -1.0, "talk", .84);
       }
     });
 
     // Two mobile assistants circulate through the gallery rather than remaining frozen props.
-    const corridorWalkers = [makeRobot(world, -.85, -2.05, 8, "walk", .9), makeRobot(world, .85, -2.05, -18, "walk", .88)];
+    const corridorWalkers = [makeRobot(world, -.85, -3.35, 8, "walk", .9), makeRobot(world, .85, -3.35, -18, "walk", .88)];
     corridorWalkers[1].root.rotation.y = Math.PI;
 
     // Camera path has a full room visit for every section: approach, cross threshold,
