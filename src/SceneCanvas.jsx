@@ -8,44 +8,42 @@ export default function SceneCanvas() {
     const element = host.current;
     if (!element) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x07101b);
-    scene.fog = new THREE.Fog(0x07101b, 24, 88);
+    scene.fog = new THREE.Fog(0x07101b, 28, 105);
 
-    const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 180);
-    camera.position.set(0, 0.1, 12);
-
+    const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 220);
+    camera.position.set(0, 1.5, 13);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.15;
     element.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xc9def4, 0x17202b, 1.45));
-    const key = new THREE.DirectionalLight(0xfff4e8, 2.4);
-    key.position.set(-8, 13, 10);
+    scene.add(new THREE.HemisphereLight(0xd9eaff, 0x192331, 1.55));
+    const key = new THREE.DirectionalLight(0xffead5, 2.2);
+    key.position.set(-9, 14, 12);
     scene.add(key);
-    const corridorBlue = new THREE.PointLight(0x347fc6, 95, 48);
-    corridorBlue.position.set(0, 3.1, -22);
-    scene.add(corridorBlue);
+    const fill = new THREE.DirectionalLight(0x3f8bd0, 1.05);
+    fill.position.set(8, 7, -24);
+    scene.add(fill);
 
     const world = new THREE.Group();
     scene.add(world);
-    const materials = {
-      floor: new THREE.MeshStandardMaterial({ color: 0x182432, metalness: 0.42, roughness: 0.48 }),
-      wall: new THREE.MeshStandardMaterial({ color: 0x26384a, metalness: 0.42, roughness: 0.52 }),
-      dark: new THREE.MeshStandardMaterial({ color: 0x0b1724, metalness: 0.55, roughness: 0.32 }),
-      metal: new THREE.MeshStandardMaterial({ color: 0x8da2b7, metalness: 0.82, roughness: 0.26 }),
-      glass: new THREE.MeshPhysicalMaterial({ color: 0x6a9bc1, metalness: 0.18, roughness: 0.12, transparent: true, opacity: 0.2, transmission: 0.24, thickness: 0.18 }),
-      blue: new THREE.MeshStandardMaterial({ color: 0x287bd6, emissive: 0x103c70, emissiveIntensity: 1.25, metalness: 0.35, roughness: 0.28 }),
-      orange: new THREE.MeshStandardMaterial({ color: 0xf58220, emissive: 0x6d2b00, emissiveIntensity: 0.7 }),
+    const mat = {
+      floor: new THREE.MeshStandardMaterial({ color: 0x1b2938, metalness: .38, roughness: .5 }),
+      wall: new THREE.MeshStandardMaterial({ color: 0x29394a, metalness: .32, roughness: .55 }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x0a1521, metalness: .48, roughness: .34 }),
+      metal: new THREE.MeshStandardMaterial({ color: 0x879caf, metalness: .78, roughness: .28 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: 0x6c9fc6, metalness: .12, roughness: .12, transparent: true, opacity: .17, transmission: .22, thickness: .15 }),
+      blue: new THREE.MeshStandardMaterial({ color: 0x287bd6, emissive: 0x123f70, emissiveIntensity: 1.1, metalness: .28, roughness: .3 }),
+      orange: new THREE.MeshStandardMaterial({ color: 0xf58220, emissive: 0x612600, emissiveIntensity: .5 }),
+      white: new THREE.MeshStandardMaterial({ color: 0xdce7f1, roughness: .42 }),
       screen: new THREE.MeshBasicMaterial({ color: 0x071a2b }),
-      screenBlue: new THREE.MeshBasicMaterial({ color: 0x368bd4 }),
-      screenLight: new THREE.MeshBasicMaterial({ color: 0xa8d3ff }),
-      screenMuted: new THREE.MeshBasicMaterial({ color: 0x244966 }),
-      white: new THREE.MeshStandardMaterial({ color: 0xe5edf5, roughness: 0.4 })
+      cyan: new THREE.MeshBasicMaterial({ color: 0x6fc5ff }),
+      muted: new THREE.MeshBasicMaterial({ color: 0x244967 }),
+      glow: new THREE.MeshBasicMaterial({ color: 0xf58220 })
     };
 
     const box = (parent, w, h, d, material, x, y, z, cast = true) => {
@@ -56,61 +54,108 @@ export default function SceneCanvas() {
       parent.add(mesh);
       return mesh;
     };
-
+    const sphere = (parent, r, material, x, y, z, sx = 1, sy = 1, sz = 1) => {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), material);
+      mesh.position.set(x, y, z);
+      mesh.scale.set(sx, sy, sz);
+      parent.add(mesh);
+      return mesh;
+    };
+    const cylinder = (parent, r1, r2, h, material, x, y, z, rx = 0) => {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 12), material);
+      mesh.position.set(x, y, z);
+      mesh.rotation.x = rx;
+      parent.add(mesh);
+      return mesh;
+    };
     const makeSign = (parent, label, x, y, z, side) => {
       const canvas = document.createElement("canvas");
-      canvas.width = 512;
-      canvas.height = 128;
+      canvas.width = 512; canvas.height = 128;
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#0b1724";
-      ctx.fillRect(0, 0, 512, 128);
-      ctx.fillStyle = "#f58220";
-      ctx.fillRect(24, 25, 5, 78);
-      ctx.fillStyle = "#eaf3fc";
-      ctx.font = "600 30px Arial";
-      ctx.fillText(label.toUpperCase(), 52, 76);
-      ctx.fillStyle = "#83b7f2";
-      ctx.font = "16px Arial";
-      ctx.fillText("IVIRRAL TECHNOLOGIES", 54, 101);
-      const texture = new THREE.CanvasTexture(canvas);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide });
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.65), material);
-      sign.position.set(x, y, z);
-      sign.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
-      parent.add(sign);
+      ctx.fillStyle = "#0b1724"; ctx.fillRect(0, 0, 512, 128);
+      ctx.fillStyle = "#f58220"; ctx.fillRect(24, 25, 5, 78);
+      ctx.fillStyle = "#eaf3fc"; ctx.font = "600 30px Arial"; ctx.fillText(label.toUpperCase(), 52, 76);
+      ctx.fillStyle = "#83b7f2"; ctx.font = "16px Arial"; ctx.fillText("IVIRRAL TECHNOLOGIES", 54, 101);
+      const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.8, .7), new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }));
+      sign.position.set(x, y, z); sign.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2; parent.add(sign);
     };
-
-    const addMonitor = (parent, x, y, z, w = 1.8, h = 1.15, dashboard = false) => {
-      box(parent, w + 0.12, h + 0.12, 0.12, materials.metal, x, y, z);
-      box(parent, w, h, 0.055, materials.screen, x, y, z + 0.075);
-      box(parent, w * 0.9, 0.055, 0.018, materials.screenMuted, x, y + h * 0.39, z + 0.11);
-      box(parent, 0.08, 0.08, 0.025, materials.orange, x - w * 0.39, y + h * 0.39, z + 0.12);
+    const addMonitor = (parent, x, y, z, w = 1.55, h = 1.0, dashboard = false) => {
+      box(parent, w + .12, h + .12, .12, mat.metal, x, y, z);
+      box(parent, w, h, .055, mat.screen, x, y, z + .075);
+      box(parent, w * .82, .035, .018, mat.cyan, x, y + h * .36, z + .11, false);
       if (dashboard) {
-        for (let i = 0; i < 4; i++) {
-          box(parent, w * 0.18, h * (0.2 + (i % 2) * 0.1), 0.025, i === 2 ? materials.orange : materials.screenBlue, x - w * 0.3 + i * w * 0.2, y - h * 0.22, z + 0.12);
-        }
-        for (let i = 0; i < 3; i++) box(parent, w * 0.32, 0.035, 0.02, materials.screenMuted, x + w * 0.22, y + 0.13 - i * 0.15, z + 0.12);
+        for (let i = 0; i < 4; i++) box(parent, w * .16, h * (.19 + (i % 2) * .13), .025, i === 2 ? mat.orange : mat.blue, x - w * .29 + i * w * .19, y - h * .2, z + .12, false);
+        for (let i = 0; i < 3; i++) box(parent, w * .28, .03, .02, mat.muted, x + w * .2, y + .12 - i * .14, z + .12, false);
       } else {
-        box(parent, w * 0.38, h * 0.48, 0.025, materials.screenBlue, x - w * 0.25, y - 0.02, z + 0.12);
-        box(parent, w * 0.26, 0.055, 0.02, materials.screenLight, x + w * 0.23, y + 0.2, z + 0.12);
-        for (let i = 0; i < 3; i++) box(parent, w * 0.25, 0.028, 0.02, materials.screenMuted, x + w * 0.22, y + 0.02 - i * 0.12, z + 0.12);
+        box(parent, w * .35, h * .42, .025, mat.blue, x - w * .23, y - .02, z + .12, false);
+        for (let i = 0; i < 3; i++) box(parent, w * .27, .025, .02, mat.muted, x + w * .2, y + .12 - i * .13, z + .12, false);
       }
-      box(parent, 0.12, 0.42, 0.16, materials.metal, x, y - h * 0.5 - 0.2, z);
-      box(parent, 0.75, 0.07, 0.45, materials.dark, x, y - h * 0.5 - 0.43, z);
+      box(parent, .11, .36, .14, mat.metal, x, y - h * .5 - .19, z);
+      box(parent, .7, .06, .38, mat.dark, x, y - h * .5 - .39, z);
+    };
+    const addLaptop = (parent, x, y, z, facing = 1) => {
+      const laptop = new THREE.Group(); laptop.position.set(x, y, z); laptop.rotation.y = facing < 0 ? Math.PI : 0; parent.add(laptop);
+      box(laptop, .72, .035, .48, mat.metal, 0, 0, 0);
+      box(laptop, .68, .42, .035, mat.dark, 0, .22, -.22);
+      box(laptop, .61, .34, .018, mat.screen, 0, .22, -.195);
+      box(laptop, .4, .025, .012, mat.cyan, 0, .28, -.18, false);
+      return laptop;
     };
 
-    // A single building: long central gallery with six individually furnished rooms.
-    box(world, 5.2, 0.28, 82, materials.dark, 0, -3.15, -31);
-    box(world, 5.2, 0.16, 82, materials.wall, 0, 4.8, -31);
-    box(world, 0.22, 7.9, 82, materials.wall, -2.62, 0.75, -31);
-    box(world, 0.22, 7.9, 82, materials.wall, 2.62, 0.75, -31);
-    for (let i = 0; i < 22; i++) {
-      const z = 8 - i * 3.7;
-      box(world, 5.05, 0.09, 0.16, materials.metal, 0, 4.58, z);
-      box(world, 0.035, 0.025, 2.7, i % 5 === 0 ? materials.orange : materials.blue, -2.43, 4.43, z - 1.3, false);
-      box(world, 0.035, 0.025, 2.7, materials.blue, 2.43, 4.43, z - 1.3, false);
-      box(world, 5.05, 0.035, 0.12, materials.metal, 0, -2.98, z, false);
+    // Humanoid assistant robots: articulated limbs, illuminated face panels and animated working poses.
+    const robots = [];
+    const makeRobot = (parent, x, y, z, pose = "walk", scale = 1, color = 0x9eb4c9) => {
+      const root = new THREE.Group(); root.position.set(x, y, z); root.scale.setScalar(scale); parent.add(root);
+      const shell = new THREE.MeshStandardMaterial({ color, metalness: .72, roughness: .28 });
+      const joint = new THREE.MeshStandardMaterial({ color: 0x24394e, metalness: .65, roughness: .3 });
+      const face = new THREE.MeshBasicMaterial({ color: 0x72caff });
+      const torso = box(root, .56, .72, .32, shell, 0, 1.35, 0);
+      box(root, .42, .12, .34, mat.dark, 0, 1.72, 0);
+      const head = new THREE.Group(); head.position.set(0, 1.98, 0); root.add(head);
+      box(head, .48, .43, .4, shell, 0, 0, 0);
+      box(head, .36, .12, .035, face, 0, .02, .215, false);
+      sphere(head, .055, mat.orange, -.17, .26, .04); sphere(head, .055, mat.orange, .17, .26, .04);
+      const armL = new THREE.Group(); armL.position.set(-.36, 1.58, 0); root.add(armL);
+      const armR = new THREE.Group(); armR.position.set(.36, 1.58, 0); root.add(armR);
+      cylinder(armL, .105, .13, .48, shell, 0, -.23, 0);
+      cylinder(armR, .105, .13, .48, shell, 0, -.23, 0);
+      sphere(armL, .11, joint, 0, -.48, 0); sphere(armR, .11, joint, 0, -.48, 0);
+      cylinder(armL, .075, .09, .35, joint, 0, -.65, 0);
+      cylinder(armR, .075, .09, .35, joint, 0, -.65, 0);
+      const legL = new THREE.Group(); legL.position.set(-.16, .99, 0); root.add(legL);
+      const legR = new THREE.Group(); legR.position.set(.16, .99, 0); root.add(legR);
+      cylinder(legL, .12, .14, .55, shell, 0, -.28, 0);
+      cylinder(legR, .12, .14, .55, shell, 0, -.28, 0);
+      box(legL, .2, .13, .34, joint, 0, -.58, .08);
+      box(legR, .2, .13, .34, joint, 0, -.58, .08);
+      box(root, .13, .035, .08, mat.orange, 0, 1.36, .17, false);
+      const robot = { root, head, armL, armR, legL, legR, pose, phase: Math.random() * 6.28, baseY: y };
+      robots.push(robot);
+      if (pose === "sit") {
+        legL.rotation.x = -1.25; legR.rotation.x = -1.25;
+        legL.position.y = .72; legR.position.y = .72;
+        armL.rotation.x = -1.05; armR.rotation.x = -1.05;
+        root.position.y = y - .25;
+      } else if (pose === "talk") {
+        armL.rotation.z = -.5; armR.rotation.z = .5;
+      }
+      return robot;
+    };
+
+    // Main corridor: proper ceiling, floor, architectural lighting and repeated door bays.
+    box(world, 5.8, .3, 88, mat.dark, 0, -3.2, -31);
+    box(world, 5.8, .18, 88, mat.wall, 0, 4.95, -31);
+    box(world, .22, 8.2, 88, mat.wall, -2.92, .8, -31);
+    box(world, .22, 8.2, 88, mat.wall, 2.92, .8, -31);
+    for (let i = 0; i < 24; i++) {
+      const z = 10 - i * 3.65;
+      box(world, 5.55, .09, .18, mat.metal, 0, 4.68, z);
+      box(world, .045, .025, 2.7, i % 6 === 0 ? mat.orange : mat.blue, -2.7, 4.52, z - 1.3, false);
+      box(world, .045, .025, 2.7, mat.blue, 2.7, 4.52, z - 1.3, false);
+      box(world, 5.5, .04, .12, mat.metal, 0, -2.98, z, false);
+      const ceilingLamp = box(world, 1.15, .045, .38, mat.cyan, 0, 4.56, z - 1.2, false);
+      ceilingLamp.material = mat.cyan;
     }
 
     const roomData = [
@@ -123,107 +168,133 @@ export default function SceneCanvas() {
     ];
 
     roomData.forEach((room, index) => {
-      const g = new THREE.Group();
-      g.position.z = room.z;
-      world.add(g);
-      const s = room.side;
-      const inner = s * 2.9;
-      const outer = s * 9.1;
-      const center = s * 5.9;
+      const g = new THREE.Group(); g.position.z = room.z; world.add(g);
+      const s = room.side, inner = s * 3.12, outer = s * 10.1, center = s * 6.55;
+      const accent = index % 2 ? mat.blue : mat.orange;
+      box(g, 7.1, .2, 10.2, mat.floor, s * 6.55, -3.05, 0);
+      box(g, 7.1, .18, 10.2, mat.wall, s * 6.55, 4.72, 0);
+      box(g, .2, 7.75, 10.2, mat.wall, outer, .75, 0);
+      box(g, 7.1, 7.75, .2, mat.wall, center, .75, -5.1);
+      box(g, 7.1, 7.75, .2, mat.wall, center, .75, 5.1);
+      box(g, .075, 6.8, 2.5, mat.glass, inner, .72, -3.75, false);
+      box(g, .075, 6.8, 2.5, mat.glass, inner, .72, 3.75, false);
+      box(g, .18, .18, 7.3, mat.metal, inner, 4.28, 0, false);
+      box(g, .18, .18, 7.3, mat.metal, outer, 4.28, 0, false);
+      box(g, .16, 5.6, .16, mat.metal, inner, -.05, -3.05);
+      box(g, .16, 5.6, .16, mat.metal, inner, -.05, 3.05);
+      makeSign(g, room.name, inner + s * .1, 3.52, 0, s);
+      const roomLight = new THREE.PointLight(index === 5 ? 0xffd2a0 : 0x5da9ed, 46, 18);
+      roomLight.position.set(center, 3, 0); g.add(roomLight);
 
-      // Room floor, ceiling, back wall and end walls. The corridor-facing side stays open.
-      box(g, 6.2, 0.18, 9.4, materials.floor, s * 5.95, -3.04, 0);
-      box(g, 6.2, 0.14, 9.4, materials.wall, s * 5.95, 4.52, 0);
-      box(g, 0.18, 7.55, 9.4, materials.wall, outer, 0.72, 0);
-      box(g, 6.2, 7.55, 0.18, materials.wall, center, 0.72, -4.7);
-      box(g, 6.2, 7.55, 0.18, materials.wall, center, 0.72, 4.7);
-      // Glazed side panels and a wide open entrance make the room readable from the gallery.
-      box(g, 0.07, 6.7, 2.2, materials.glass, inner, 0.72, -3.45, false);
-      box(g, 0.07, 6.7, 2.2, materials.glass, inner, 0.72, 3.45, false);
-      box(g, 0.16, 0.16, 6.4, materials.metal, inner, 4.12, 0, false);
-      box(g, 0.16, 0.16, 6.4, materials.metal, outer, 4.12, 0, false);
-      const roomLight = new THREE.PointLight(index % 2 ? 0x4b91d2 : 0xffd6a4, 34, 15);
-      roomLight.position.set(center, 2.7, 0);
-      g.add(roomLight);
-
-      // Doorway frame and a room identifier mounted just inside the entrance.
-      box(g, 0.16, 5.4, 0.16, materials.metal, inner, -0.1, -2.8);
-      box(g, 0.16, 5.4, 0.16, materials.metal, inner, -0.1, 2.8);
-      makeSign(g, room.name, inner + s * 0.08, 3.35, 0, s);
-
+      // Every room gets a distinct architectural feature and a fuller furniture plan.
       if (room.kind === "reception") {
-        box(g, 3.7, 0.95, 1.15, materials.metal, center, -1.95, -0.65);
-        box(g, 3.5, 0.72, 1.02, materials.dark, center, -1.8, -0.65);
-        box(g, 2.4, 0.07, 0.035, materials.orange, center, -1.65, -0.12, false);
-        box(g, 1.4, 0.07, 0.035, materials.blue, center, -1.42, -0.12, false);
-        box(g, 1.25, 2.6, 0.18, materials.metal, center, 0.55, -3.7);
-        box(g, 1.08, 2.42, 0.06, materials.dark, center, 0.55, -3.58);
-        box(g, 0.12, 1.75, 0.04, materials.orange, center - 0.32, 0.55, -3.52);
-        box(g, 0.62, 0.1, 0.04, materials.blue, center + 0.12, 1.12, -3.52);
-      } else if (room.kind === "web" || room.kind === "product") {
-        box(g, 4.9, 0.16, 1.65, materials.dark, center, -2.2, -0.5);
-        addMonitor(g, center - 1.35, 0.55, -1.15, 1.75, 1.15, room.kind === "product");
-        addMonitor(g, center + 1.15, 0.55, -1.15, 1.75, 1.15, true);
-        box(g, 0.18, 0.72, 0.18, materials.metal, center, -2.55, 0.5);
-        box(g, 2.8, 0.1, 0.85, materials.dark, center, -2.15, 0.5);
-        addMonitor(g, center, 1.65, -3.85, 2.65, 1.55, room.kind === "product");
-      } else if (room.kind === "automation") {
-        box(g, 4.8, 0.18, 1.45, materials.dark, center, -2.25, -0.8);
-        for (let i = 0; i < 4; i++) {
-          const x = center - 1.8 + i * 1.2;
-          box(g, 0.82, 0.92, 0.16, materials.metal, x, -1.7, -0.8);
-          box(g, 0.68, 0.7, 0.055, materials.dark, x, -1.68, -0.69);
-          box(g, 0.4, 0.06, 0.025, i === 2 ? materials.orange : materials.blue, x, -1.55, -0.65, false);
+        // Lounge seating, welcome desk, planters and branded feature wall.
+        box(g, 4.2, 1.0, 1.25, mat.metal, center, -1.92, -1.0);
+        box(g, 4.0, .76, 1.12, mat.dark, center, -1.78, -1.0);
+        box(g, 2.6, .045, .025, mat.orange, center, -1.57, -.41, false);
+        box(g, 1.8, 2.65, .2, mat.metal, center, .6, -4.3);
+        box(g, 1.62, 2.48, .06, mat.dark, center, .6, -4.17);
+        box(g, .09, 1.8, .04, mat.orange, center - .48, .6, -4.12, false);
+        for (const px of [center - 2.35, center + 2.35]) {
+          cylinder(g, .48, .58, .48, mat.dark, px, -2.72, 2.6);
+          cylinder(g, .09, .14, 1.35, mat.metal, px, -1.78, 2.6);
+          for (let leaf = 0; leaf < 5; leaf++) sphere(g, .24, mat.blue, px + Math.cos(leaf * 1.25) * .35, -1.05 + (leaf % 2) * .3, 2.6 + Math.sin(leaf * 1.25) * .3, .65, 1.5, .55);
         }
-        addMonitor(g, center, 1.15, -3.85, 3.1, 1.8, true);
-        for (let i = 0; i < 3; i++) box(g, 0.65, 0.65, 0.65, materials.blue, center - 1.5 + i * 1.5, -2.25, 1.7);
+        box(g, 1.45, .6, .8, mat.dark, center - 2, -2.3, .7);
+        box(g, 1.45, .6, .8, mat.dark, center + 2, -2.3, .7);
+        makeRobot(g, center + .2, -2.0, -.5, "talk", .92);
+      } else if (room.kind === "web" || room.kind === "product") {
+        // Work pods with desk, ergonomic chairs, monitors and laptop screens.
+        for (let desk = 0; desk < 3; desk++) {
+          const dx = center - 2.25 + desk * 2.25, dz = desk === 1 ? -1.25 : 1.5;
+          box(g, 1.9, .13, 1.2, mat.metal, dx, -1.85, dz);
+          box(g, .11, 1.05, .11, mat.dark, dx - .75, -2.4, dz);
+          box(g, .11, 1.05, .11, mat.dark, dx + .75, -2.4, dz);
+          addMonitor(g, dx, -.92, dz - .35, 1.25, .82, room.kind === "product");
+          addLaptop(g, dx + .5, -1.72, dz + .22);
+          cylinder(g, .36, .42, .14, mat.dark, dx, -2.42, dz + 1.0);
+          cylinder(g, .08, .1, .82, mat.metal, dx, -2.0, dz + 1.0);
+          box(g, .58, .66, .16, mat.dark, dx, -1.52, dz + 1.2);
+          makeRobot(g, dx, -2.05, dz + .8, "sit", .82 + (desk % 2) * .05);
+        }
+        addMonitor(g, center, 1.55, -4.35, 3.5, 1.85, true);
+        box(g, 4.8, .12, .65, mat.dark, center, -2.45, -4.05);
+      } else if (room.kind === "automation") {
+        // Automation control wall, workflow stations, conveyor and modular process cells.
+        addMonitor(g, center, 1.55, -4.35, 3.7, 1.85, true);
+        box(g, 5.6, .15, 1.35, mat.dark, center, -2.28, -1.1);
+        for (let i = 0; i < 5; i++) {
+          const px = center - 2.25 + i * 1.12;
+          box(g, .76, .92, .7, i % 2 ? mat.metal : mat.dark, px, -1.72, -.85);
+          box(g, .48, .07, .04, i === 3 ? mat.orange : mat.cyan, px, -1.55, -.47, false);
+          cylinder(g, .11, .11, .24, mat.blue, px, -2.25, -.85);
+        }
+        box(g, 4.8, .32, .75, mat.metal, center, -2.62, 2.25);
+        for (let i = 0; i < 8; i++) cylinder(g, .12, .12, .7, mat.dark, center - 2.0 + i * .57, -2.39, 2.25, Math.PI / 2);
+        makeRobot(g, center - 1.5, -2.05, .2, "walk", .9);
+        makeRobot(g, center + 1.6, -2.05, 1.25, "talk", .9);
       } else if (room.kind === "server") {
-        for (let rack = 0; rack < 3; rack++) {
-          const x = center - 2 + rack * 2;
-          box(g, 1.35, 5.5, 1.0, materials.metal, x, -0.22, -0.55);
-          box(g, 1.2, 5.28, 0.82, materials.dark, x, -0.22, 0.02);
-          for (let shelf = 0; shelf < 8; shelf++) {
-            const y = -2.55 + shelf * 0.65;
-            box(g, 0.98, 0.42, 0.045, materials.wall, x, y, 0.46);
-            box(g, 0.12, 0.045, 0.025, shelf % 3 === 0 ? materials.orange : materials.blue, x - 0.36, y, 0.49, false);
-            box(g, 0.34, 0.025, 0.025, materials.metal, x + 0.12, y, 0.49, false);
+        // A dedicated, illuminated rack aisle with raised floor and cooling units.
+        box(g, 6.2, .18, 8.8, mat.dark, center, -2.86, 0);
+        for (let rack = 0; rack < 4; rack++) {
+          const x = center - 2.55 + rack * 1.7;
+          box(g, 1.35, 5.75, 1.3, mat.metal, x, -.12, -.55);
+          box(g, 1.2, 5.5, 1.1, mat.dark, x, -.12, .12);
+          for (let shelf = 0; shelf < 9; shelf++) {
+            const y = -2.65 + shelf * .59;
+            box(g, 1.0, .39, .045, mat.wall, x, y, .69);
+            box(g, .09, .045, .025, shelf % 3 === 0 ? mat.orange : mat.cyan, x - .39, y, .72, false);
+            box(g, .38, .025, .025, mat.metal, x + .12, y, .72, false);
+            for (let led = 0; led < 3; led++) sphere(g, .025, mat.cyan, x + .28 + led * .12, y, .75, 1, 1, .4);
           }
         }
+        makeRobot(g, center - 2.35, -2.05, 3.05, "walk", .85);
+        addMonitor(g, center, 1.45, -4.45, 2.8, 1.55, true);
       } else if (room.kind === "meeting") {
-        box(g, 4.1, 0.22, 2.35, materials.metal, center, -1.75, -0.25);
-        box(g, 3.9, 0.12, 2.15, materials.wall, center, -1.58, -0.25);
-        for (let chair = 0; chair < 4; chair++) {
-          const x = center - 2.15 + chair * 1.43;
-          box(g, 0.72, 0.18, 0.72, materials.dark, x, -2.25, 1.65);
-          box(g, 0.72, 1.05, 0.16, materials.metal, x, -1.72, 2.0);
+        // Boardroom with long table, eight chairs, presentation wall and collaborative robot group.
+        box(g, 5.0, .2, 2.35, mat.metal, center, -1.78, -.2);
+        box(g, 4.8, .12, 2.15, mat.dark, center, -1.62, -.2);
+        for (let i = 0; i < 4; i++) {
+          const x = center - 1.8 + i * 1.2;
+          for (const z of [-2.0, 1.6]) {
+            cylinder(g, .34, .38, .14, mat.dark, x, -2.36, z);
+            cylinder(g, .07, .09, .7, mat.metal, x, -2.02, z);
+            box(g, .58, .75, .14, mat.metal, x, -1.67, z + (z < 0 ? -.18 : .18));
+          }
         }
-        addMonitor(g, center, 1.5, -3.9, 3.2, 1.75, true);
-        box(g, 0.09, 2.0, 0.09, materials.blue, center - 2.3, -1.9, -3.5);
-        box(g, 0.09, 2.0, 0.09, materials.orange, center + 2.3, -1.9, -3.5);
+        addMonitor(g, center, 1.48, -4.48, 3.6, 1.8, true);
+        addLaptop(g, center - 1.25, -1.5, -.25);
+        addLaptop(g, center + 1.15, -1.5, -.25);
+        makeRobot(g, center - 1.55, -2.05, -1.0, "talk", .84);
+        makeRobot(g, center, -2.05, 1.45, "talk", .84);
+        makeRobot(g, center + 1.55, -2.05, -1.0, "talk", .84);
       }
     });
 
-    // The camera travels along the gallery, then turns into each room's open entrance.
-    const cameraPoints = [
-      new THREE.Vector3(0, 0.25, 12),
-      new THREE.Vector3(0.9, 0.05, 6.5),
-      new THREE.Vector3(-0.8, 0.05, -5.5),
-      new THREE.Vector3(0.9, 0.05, -17.5),
-      new THREE.Vector3(-0.8, 0.05, -29.5),
-      new THREE.Vector3(0.9, 0.05, -41.5),
-      new THREE.Vector3(-0.8, 0.05, -53.5),
-      new THREE.Vector3(0, 0.1, -64)
-    ];
-    const lookPoints = [
-      new THREE.Vector3(0, 0.1, 4),
-      new THREE.Vector3(5.8, 0.2, 3),
-      new THREE.Vector3(-5.8, 0.2, -9),
-      new THREE.Vector3(5.8, 0.2, -21),
-      new THREE.Vector3(-5.8, 0.2, -33),
-      new THREE.Vector3(5.8, 0.2, -45),
-      new THREE.Vector3(-5.8, 0.2, -57),
-      new THREE.Vector3(0, 0.2, -66)
-    ];
+    // Two mobile assistants circulate through the gallery rather than remaining frozen props.
+    const corridorWalkers = [makeRobot(world, -.85, -2.05, 8, "walk", .9), makeRobot(world, .85, -2.05, -18, "walk", .88)];
+    corridorWalkers[1].root.rotation.y = Math.PI;
+
+    // Camera path has a full room visit for every section: approach, cross threshold,
+    // explore the interior, turn back, exit the same doorway, then continue down gallery.
+    const cameraPoints = [];
+    const lookPoints = [];
+    const addCameraStep = (x, y, z, tx, ty, tz) => {
+      cameraPoints.push(new THREE.Vector3(x, y, z));
+      lookPoints.push(new THREE.Vector3(tx, ty, tz));
+    };
+    addCameraStep(0, 1.35, 13, 0, 1.4, 7);
+    roomData.forEach((room, i) => {
+      const s = room.side, z = room.z;
+      addCameraStep(0, 1.35, z + 2.8, s * 2.8, 1.4, z + 1.8);
+      addCameraStep(s * 3.8, 1.35, z + 1.8, s * 6.2, 1.45, z + 1.2);
+      addCameraStep(s * 5.8, 1.35, z + .8, s * 8.2, 1.5, z - .3);
+      addCameraStep(s * 6.3, 1.35, z - 1.0, s * 7.8, 1.5, z - 3.5);
+      addCameraStep(s * 5.3, 1.35, z + .4, 0, 1.4, z + 2.8);
+      addCameraStep(s * 3.0, 1.35, z + 1.4, 0, 1.4, z - 2.0);
+      addCameraStep(0, 1.35, z - 3.0, 0, 1.4, z - 7.0);
+    });
+    addCameraStep(0, 1.35, -67, 0, 1.4, -73);
     const cameraPath = new THREE.CatmullRomCurve3(cameraPoints);
     const lookPath = new THREE.CatmullRomCurve3(lookPoints);
 
@@ -231,27 +302,21 @@ export default function SceneCanvas() {
       const width = element.clientWidth || window.innerWidth;
       const height = element.clientHeight || window.innerHeight;
       camera.aspect = width / height;
-      camera.fov = width < 700 ? 58 : 48;
+      camera.fov = width < 700 ? 61 : 52;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     };
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(element);
-    resize();
+    const observer = new ResizeObserver(resize); observer.observe(element); resize();
 
-    let frame = 0;
-    let targetProgress = 0;
-    let currentProgress = 0;
-    let pointerX = 0;
-    let pointerY = 0;
+    let frame = 0, targetProgress = 0, currentProgress = 0, pointerX = 0, pointerY = 0;
     const onScroll = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      targetProgress = 0.12 + THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1) * 0.8;
+      targetProgress = .015 + THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1) * .975;
     };
     const onPointer = (event) => {
       if (reducedMotion) return;
-      pointerX = (event.clientX / window.innerWidth - 0.5) * 0.12;
-      pointerY = (event.clientY / window.innerHeight - 0.5) * 0.06;
+      pointerX = (event.clientX / window.innerWidth - .5) * .08;
+      pointerY = (event.clientY / window.innerHeight - .5) * .035;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
@@ -260,31 +325,51 @@ export default function SceneCanvas() {
     const clock = new THREE.Clock();
     const render = () => {
       frame = requestAnimationFrame(render);
-      const ease = reducedMotion ? 1 : 0.055;
-      currentProgress += (targetProgress - currentProgress) * ease;
-      const point = cameraPath.getPointAt(currentProgress);
-      const target = lookPath.getPointAt(currentProgress);
-      camera.position.set(point.x + pointerX, point.y + 1.05 + pointerY, point.z);
-      camera.lookAt(target);
-      const pulse = 0.82 + Math.sin(clock.elapsedTime * 2.1) * 0.18;
-      corridorBlue.intensity = 95 * pulse;
+      currentProgress += (targetProgress - currentProgress) * (reducedMotion ? 1 : .045);
+      const p = cameraPath.getPointAt(currentProgress);
+      const t = lookPath.getPointAt(currentProgress);
+      camera.position.set(p.x + pointerX, p.y + pointerY, p.z);
+      camera.lookAt(t);
+      const time = clock.elapsedTime;
+      robots.forEach((r) => {
+        const wave = Math.sin(time * 2.1 + r.phase);
+        if (r.pose === "walk") {
+          r.legL.rotation.x = Math.sin(time * 3.2 + r.phase) * .42;
+          r.legR.rotation.x = -Math.sin(time * 3.2 + r.phase) * .42;
+          r.armL.rotation.x = -r.legL.rotation.x * .55;
+          r.armR.rotation.x = -r.legR.rotation.x * .55;
+          r.root.position.y = r.baseY + Math.abs(wave) * .035;
+        } else if (r.pose === "sit") {
+          r.armL.rotation.x = -1.08 + Math.sin(time * 4 + r.phase) * .06;
+          r.armR.rotation.x = -1.08 + Math.cos(time * 4.3 + r.phase) * .06;
+          r.head.rotation.x = Math.sin(time * .7 + r.phase) * .035;
+        } else {
+          r.armL.rotation.z = -.45 + Math.sin(time * 1.8 + r.phase) * .12;
+          r.armR.rotation.z = .45 - Math.sin(time * 1.8 + r.phase) * .12;
+          r.head.rotation.y = Math.sin(time * .8 + r.phase) * .12;
+          r.head.rotation.x = Math.sin(time * 1.1 + r.phase) * .04;
+        }
+      });
+      corridorWalkers.forEach((r, i) => {
+        const z = 9 - ((time * (i ? 1.15 : .82) + i * 17) % 68);
+        r.root.position.z = z;
+        r.root.position.x = (i ? .82 : -.82) + Math.sin(time * .5 + i) * .12;
+        r.root.rotation.y = i ? Math.PI : 0;
+      });
       renderer.render(scene, camera);
     };
     render();
 
     return () => {
       cancelAnimationFrame(frame);
-      resizeObserver.disconnect();
+      observer.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);
       scene.traverse((object) => {
         if (object.geometry) object.geometry.dispose();
         if (object.material) {
           const list = Array.isArray(object.material) ? object.material : [object.material];
-          list.forEach((material) => {
-            if (material.map) material.map.dispose();
-            material.dispose();
-          });
+          list.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
         }
       });
       renderer.dispose();
