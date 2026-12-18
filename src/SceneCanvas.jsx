@@ -301,7 +301,7 @@ export default function SceneCanvas() {
         }
       }
 
-      if (room.kind === "reception") {
+      if (false && room.kind === "reception") {
         // Lounge seating, welcome desk, planters and branded feature wall.
         box(g, 4.2, 1.0, 1.25, mat.oak, center, -1.92, -1.0);
         box(g, 4.0, .76, 1.12, mat.walnut, center, -1.78, -1.0);
@@ -356,7 +356,7 @@ export default function SceneCanvas() {
         makePerson(g, center - 1.5, -3.35, .2, "monitor", .9, 4);
         makePerson(g, center + 1.6, -3.35, 1.25, "talk", .9);
         makePerson(g, center + .15, -3.35, 2.45, "talk", .86, 1);
-      } else if (room.kind === "server") {
+      } else if (false && room.kind === "server") {
         // A dedicated, illuminated rack aisle with raised floor and cooling units.
         box(g, 6.2, .18, 8.8, mat.dark, center, -2.86, 0);
         for (let rack = 0; rack < 4; rack++) {
@@ -373,7 +373,7 @@ export default function SceneCanvas() {
         }
         makePerson(g, center - 2.35, -3.35, 3.05, "monitor", .85, 2);
         addMonitor(g, center, 1.45, -4.45, 2.8, 1.55, true);
-      } else if (room.kind === "meeting") {
+      } else if (false && room.kind === "meeting") {
         // Boardroom with long table, eight chairs, presentation wall and collaborative robot group.
         box(g, 5.0, .2, 2.35, mat.metal, center, -1.78, -.2);
         box(g, 4.8, .12, 2.15, mat.dark, center, -1.62, -.2);
@@ -394,19 +394,28 @@ export default function SceneCanvas() {
       }
     });
 
-    // Real office workstation set (CC0): detailed desks, task chairs, monitors,
-    // acoustic phone booth, printer and breakout furniture. Reused across the two engineering rooms.
-    const officeSetUrl = "https://cdn.3dassets.dev/assets/17066/v1/model.glb";
-    characterLoader.load(officeSetUrl, (gltf) => {
-      ["web", "product"].forEach((kind) => {
-        const room = roomGroups[kind];
-        if (!room) return;
-        const officeSet = gltf.scene.clone(true);
-        officeSet.scale.setScalar(.7);
-        officeSet.position.set(6.9, -2.95, 0);
-        room.add(officeSet);
-      });
-    }, undefined, (error) => console.warn("Office furniture set could not be loaded:", error));
+    // Curated CC0 architectural sets replace the toy-like procedural furniture.
+    // Each asset is scaled to its room, floor-aligned and centred from its measured bounds.
+    const addRoomAsset = (kind, url, scale, rotation = 0) => {
+      const room = roomGroups[kind];
+      const metadata = roomData.find((entry) => entry.kind === kind);
+      if (!room || !metadata) return;
+      characterLoader.load(url, (gltf) => {
+        const model = gltf.scene.clone(true);
+        model.rotation.y = rotation;
+        model.scale.setScalar(scale);
+        model.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(model);
+        const center = bounds.getCenter(new THREE.Vector3());
+        model.position.set(metadata.side * 6.55 - center.x, -2.95 - bounds.min.y, -center.z);
+        room.add(model);
+      }, undefined, (error) => console.warn("Room environment could not be loaded:", url, error));
+    };
+    addRoomAsset("reception", "https://cdn.3dassets.dev/assets/26326/v1/model.glb", .54);
+    addRoomAsset("web", "https://cdn.3dassets.dev/assets/17066/v1/model.glb", .7);
+    addRoomAsset("product", "https://cdn.3dassets.dev/assets/17066/v1/model.glb", .7, Math.PI / 2);
+    addRoomAsset("server", "https://cdn.3dassets.dev/assets/26336/v1/model.glb", 1);
+    addRoomAsset("meeting", "https://cdn.3dassets.dev/assets/17067/v1/model.glb", 1);
 
     // Two mobile assistants circulate through the gallery rather than remaining frozen props.
     const corridorWalkers = [makePerson(world, -.85, -3.35, 8, "walk", .9, 0), makePerson(world, .85, -3.35, -18, "walk", .88, 1)];
