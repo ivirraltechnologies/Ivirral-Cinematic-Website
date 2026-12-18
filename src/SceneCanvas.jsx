@@ -21,29 +21,44 @@ export default function SceneCanvas() {
     renderer.toneMappingExposure = 1.15;
     element.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xd9eaff, 0x192331, 1.55));
-    const key = new THREE.DirectionalLight(0xffead5, 2.2);
+    scene.add(new THREE.HemisphereLight(0xf2eee6, 0x353b40, 1.85));
+    const key = new THREE.DirectionalLight(0xfff0dc, 2.8);
     key.position.set(-9, 14, 12);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0x3f8bd0, 1.05);
+    const fill = new THREE.DirectionalLight(0xb4cde2, .75);
     fill.position.set(8, 7, -24);
     scene.add(fill);
 
     const world = new THREE.Group();
     scene.add(world);
     const mat = {
-      floor: new THREE.MeshStandardMaterial({ color: 0x1b2938, metalness: .38, roughness: .5 }),
-      wall: new THREE.MeshStandardMaterial({ color: 0x29394a, metalness: .32, roughness: .55 }),
+      floor: new THREE.MeshStandardMaterial({ color: 0x555b60, metalness: .08, roughness: .82 }),
+      wall: new THREE.MeshStandardMaterial({ color: 0x737b82, metalness: .06, roughness: .86 }),
       dark: new THREE.MeshStandardMaterial({ color: 0x0a1521, metalness: .48, roughness: .34 }),
-      metal: new THREE.MeshStandardMaterial({ color: 0x879caf, metalness: .78, roughness: .28 }),
-      glass: new THREE.MeshPhysicalMaterial({ color: 0x6c9fc6, metalness: .12, roughness: .12, transparent: true, opacity: .17, transmission: .22, thickness: .15 }),
+      metal: new THREE.MeshStandardMaterial({ color: 0x65717a, metalness: .58, roughness: .38 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: 0xa9c6d7, metalness: .08, roughness: .12, transparent: true, opacity: .11, transmission: .5, thickness: .18 }),
       blue: new THREE.MeshStandardMaterial({ color: 0x287bd6, emissive: 0x123f70, emissiveIntensity: 1.1, metalness: .28, roughness: .3 }),
       orange: new THREE.MeshStandardMaterial({ color: 0xf58220, emissive: 0x612600, emissiveIntensity: .5 }),
       white: new THREE.MeshStandardMaterial({ color: 0xdce7f1, roughness: .42 }),
       screen: new THREE.MeshBasicMaterial({ color: 0x071a2b }),
       cyan: new THREE.MeshBasicMaterial({ color: 0x6fc5ff }),
       muted: new THREE.MeshBasicMaterial({ color: 0x244967 }),
-      glow: new THREE.MeshBasicMaterial({ color: 0xf58220 })
+      glow: new THREE.MeshBasicMaterial({ color: 0xf58220 }),
+      oak: new THREE.MeshStandardMaterial({ color: 0x76533a, roughness: .72 }),
+      walnut: new THREE.MeshStandardMaterial({ color: 0x3d2b22, roughness: .62 }),
+      carpet: new THREE.MeshStandardMaterial({ color: 0x303943, roughness: .96 }),
+      warmWall: new THREE.MeshStandardMaterial({ color: 0xaaa79f, roughness: .86 }),
+      plaster: new THREE.MeshStandardMaterial({ color: 0xd4d0c6, roughness: .9 }),
+      blackGlass: new THREE.MeshStandardMaterial({ color: 0x111b25, metalness: .35, roughness: .2 }),
+      skin: new THREE.MeshStandardMaterial({ color: 0xb77e5d, roughness: .82 }),
+      skinLight: new THREE.MeshStandardMaterial({ color: 0xd29a77, roughness: .82 }),
+      hair: new THREE.MeshStandardMaterial({ color: 0x292522, roughness: .9 }),
+      shirtBlue: new THREE.MeshStandardMaterial({ color: 0x263f59, roughness: .9 }),
+      shirtLight: new THREE.MeshStandardMaterial({ color: 0xd2d7dc, roughness: .9 }),
+      shirtOlive: new THREE.MeshStandardMaterial({ color: 0x59634f, roughness: .9 }),
+      trousers: new THREE.MeshStandardMaterial({ color: 0x252c35, roughness: .92 }),
+      shoe: new THREE.MeshStandardMaterial({ color: 0x171b20, roughness: .86 }),
+      plant: new THREE.MeshStandardMaterial({ color: 0x45694c, roughness: .92 })
     };
 
     const box = (parent, w, h, d, material, x, y, z, cast = true) => {
@@ -103,46 +118,63 @@ export default function SceneCanvas() {
       return laptop;
     };
 
-    // Humanoid assistant robots: articulated limbs, illuminated face panels and animated working poses.
+    // Human-scale office cast with natural proportions, clothing, skin, hair and articulated movement.
     const robots = [];
-    const makeRobot = (parent, x, y, z, pose = "walk", scale = 1, color = 0x9eb4c9) => {
+    const makeRobot = (parent, x, y, z, pose = "walk", scale = 1, variant = 0) => {
       const root = new THREE.Group(); root.position.set(x, y, z); root.scale.setScalar(scale); parent.add(root);
-      const shell = new THREE.MeshStandardMaterial({ color, metalness: .72, roughness: .28 });
-      const joint = new THREE.MeshStandardMaterial({ color: 0x24394e, metalness: .65, roughness: .3 });
-      const face = new THREE.MeshBasicMaterial({ color: 0x72caff });
-      const torso = box(root, .56, .72, .32, shell, 0, 1.35, 0);
-      box(root, .42, .12, .34, mat.dark, 0, 1.72, 0);
-      const head = new THREE.Group(); head.position.set(0, 1.98, 0); root.add(head);
-      box(head, .48, .43, .4, shell, 0, 0, 0);
-      box(head, .36, .12, .035, face, 0, .02, .215, false);
-      sphere(head, .055, mat.orange, -.17, .26, .04); sphere(head, .055, mat.orange, .17, .26, .04);
-      const armL = new THREE.Group(); armL.position.set(-.36, 1.58, 0); root.add(armL);
-      const armR = new THREE.Group(); armR.position.set(.36, 1.58, 0); root.add(armR);
-      cylinder(armL, .105, .13, .48, shell, 0, -.23, 0);
-      cylinder(armR, .105, .13, .48, shell, 0, -.23, 0);
-      sphere(armL, .11, joint, 0, -.48, 0); sphere(armR, .11, joint, 0, -.48, 0);
-      cylinder(armL, .075, .09, .35, joint, 0, -.65, 0);
-      cylinder(armR, .075, .09, .35, joint, 0, -.65, 0);
-      const legL = new THREE.Group(); legL.position.set(-.16, .99, 0); root.add(legL);
-      const legR = new THREE.Group(); legR.position.set(.16, .99, 0); root.add(legR);
-      cylinder(legL, .12, .14, .55, shell, 0, -.28, 0);
-      cylinder(legR, .12, .14, .55, shell, 0, -.28, 0);
-      box(legL, .2, .13, .34, joint, 0, -.58, .08);
-      box(legR, .2, .13, .34, joint, 0, -.58, .08);
-      box(root, .13, .035, .08, mat.orange, 0, 1.36, .17, false);
-      const robot = { root, head, armL, armR, legL, legR, pose, phase: Math.random() * 6.28, baseY: y };
-      robots.push(robot);
+      const shirt = [mat.shirtBlue, mat.shirtLight, mat.shirtOlive, mat.dark][variant % 4];
+      const skin = variant % 2 ? mat.skinLight : mat.skin;
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.27, .48, 5, 10), shirt);
+      torso.position.set(0, 1.36, 0); torso.scale.set(1, 1, .72); root.add(torso);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(.085, .1, .17, 10), skin);
+      neck.position.set(0, 1.72, 0); root.add(neck);
+      const head = new THREE.Group(); head.position.set(0, 1.94, 0); root.add(head);
+      const face = new THREE.Mesh(new THREE.SphereGeometry(.205, 16, 12), skin);
+      face.scale.set(.82, 1.08, .9); head.add(face);
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(.21, 14, 9, 0, Math.PI * 2, 0, Math.PI * .56), mat.hair);
+      hairCap.position.y = .075; hairCap.scale.set(.9, .85, .94); head.add(hairCap);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x29221f });
+      for (const ex of [-.068, .068]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), eyeMat);
+        eye.position.set(ex, .015, .178); head.add(eye);
+      }
+      const armL = new THREE.Group(); armL.position.set(-.29, 1.57, 0); root.add(armL);
+      const armR = new THREE.Group(); armR.position.set(.29, 1.57, 0); root.add(armR);
+      const makeArm = (arm, sign) => {
+        const upper = new THREE.Mesh(new THREE.CapsuleGeometry(.085, .31, 4, 8), shirt);
+        upper.position.y = -.22; arm.add(upper);
+        const elbow = new THREE.Mesh(new THREE.SphereGeometry(.082, 10, 8), skin); elbow.position.y = -.43; arm.add(elbow);
+        const lower = new THREE.Mesh(new THREE.CapsuleGeometry(.065, .31, 4, 8), skin);
+        lower.position.set(0, -.63, .01); arm.add(lower);
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(.075, 10, 8), skin);
+        hand.position.set(0, -.84, .035); arm.add(hand);
+      };
+      makeArm(armL, -1); makeArm(armR, 1);
+      const legL = new THREE.Group(); legL.position.set(-.13, 1.04, 0); root.add(legL);
+      const legR = new THREE.Group(); legR.position.set(.13, 1.04, 0); root.add(legR);
+      const makeLeg = (leg) => {
+        const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(.105, .34, 4, 8), mat.trousers);
+        thigh.position.y = -.25; leg.add(thigh);
+        const knee = new THREE.Mesh(new THREE.SphereGeometry(.095, 10, 8), mat.trousers);
+        knee.position.y = -.47; leg.add(knee);
+        const shin = new THREE.Mesh(new THREE.CapsuleGeometry(.078, .32, 4, 8), mat.trousers);
+        shin.position.y = -.68; leg.add(shin);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(.19, .11, .32), mat.shoe);
+        foot.position.set(0, -.91, .09); leg.add(foot);
+      };
+      makeLeg(legL); makeLeg(legR);
+      const person = { root, head, armL, armR, legL, legR, pose, phase: Math.random() * 6.28, baseY: y };
+      robots.push(person);
       if (pose === "sit") {
-        legL.rotation.x = -1.25; legR.rotation.x = -1.25;
+        legL.rotation.x = -1.18; legR.rotation.x = -1.18;
         legL.position.y = .72; legR.position.y = .72;
         armL.rotation.x = -1.05; armR.rotation.x = -1.05;
-        root.position.y = y - .25;
+        root.position.y = y - .22;
       } else if (pose === "talk") {
-        armL.rotation.z = -.5; armR.rotation.z = .5;
+        armL.rotation.z = -.35; armR.rotation.z = .35;
       }
-      return robot;
+      return person;
     };
-
     // Main corridor: proper ceiling, floor, architectural lighting and repeated door bays.
     box(world, 5.8, .3, 88, mat.dark, 0, -3.2, -31);
     box(world, 5.8, .18, 88, mat.wall, 0, 4.95, -31);
