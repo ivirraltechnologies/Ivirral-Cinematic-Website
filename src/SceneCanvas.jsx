@@ -7,185 +7,237 @@ export default function SceneCanvas() {
   useEffect(() => {
     const element = host.current;
     if (!element) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050b14);
-    scene.fog = new THREE.Fog(0x050b14, 20, 66);
+    scene.background = new THREE.Color(0x07101b);
+    scene.fog = new THREE.Fog(0x07101b, 24, 88);
 
-    const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 150);
-    camera.position.set(0, 1.4, 15);
+    const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 180);
+    camera.position.set(0, 0.1, 12);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.18;
     element.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xb6d4f3, 0x101923, 1.45));
-    const key = new THREE.DirectionalLight(0xe6f1ff, 2.5);
-    key.position.set(-7, 11, 8);
+    scene.add(new THREE.HemisphereLight(0xc9def4, 0x17202b, 1.45));
+    const key = new THREE.DirectionalLight(0xfff4e8, 2.4);
+    key.position.set(-8, 13, 10);
     scene.add(key);
-    const blueFill = new THREE.PointLight(0x287bd6, 115, 38);
-    blueFill.position.set(-6, 3, -8);
-    scene.add(blueFill);
-    const warmFill = new THREE.PointLight(0xf58220, 65, 25);
-    warmFill.position.set(5, 1, -28);
-    scene.add(warmFill);
+    const corridorBlue = new THREE.PointLight(0x347fc6, 95, 48);
+    corridorBlue.position.set(0, 3.1, -22);
+    scene.add(corridorBlue);
 
     const world = new THREE.Group();
     scene.add(world);
-
-    const mat = {
-      structure: new THREE.MeshStandardMaterial({ color: 0x17283b, metalness: 0.76, roughness: 0.3 }),
-      metal: new THREE.MeshStandardMaterial({ color: 0x829bb5, metalness: 0.86, roughness: 0.24 }),
-      dark: new THREE.MeshStandardMaterial({ color: 0x091522, metalness: 0.55, roughness: 0.32 }),
-      glass: new THREE.MeshPhysicalMaterial({ color: 0x284e70, metalness: 0.28, roughness: 0.16, transparent: true, opacity: 0.68, clearcoat: 1 }),
-      screen: new THREE.MeshBasicMaterial({ color: 0x0c1b2b }),
-      blue: new THREE.MeshBasicMaterial({ color: 0x4da5ff }),
-      orange: new THREE.MeshBasicMaterial({ color: 0xf58220 }),
-      white: new THREE.MeshBasicMaterial({ color: 0xd5e8ff }),
-      muted: new THREE.MeshBasicMaterial({ color: 0x34516d })
+    const materials = {
+      floor: new THREE.MeshStandardMaterial({ color: 0x182432, metalness: 0.42, roughness: 0.48 }),
+      wall: new THREE.MeshStandardMaterial({ color: 0x26384a, metalness: 0.42, roughness: 0.52 }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x0b1724, metalness: 0.55, roughness: 0.32 }),
+      metal: new THREE.MeshStandardMaterial({ color: 0x8da2b7, metalness: 0.82, roughness: 0.26 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: 0x6a9bc1, metalness: 0.18, roughness: 0.12, transparent: true, opacity: 0.2, transmission: 0.24, thickness: 0.18 }),
+      blue: new THREE.MeshStandardMaterial({ color: 0x287bd6, emissive: 0x103c70, emissiveIntensity: 1.25, metalness: 0.35, roughness: 0.28 }),
+      orange: new THREE.MeshStandardMaterial({ color: 0xf58220, emissive: 0x6d2b00, emissiveIntensity: 0.7 }),
+      screen: new THREE.MeshBasicMaterial({ color: 0x071a2b }),
+      screenBlue: new THREE.MeshBasicMaterial({ color: 0x368bd4 }),
+      screenLight: new THREE.MeshBasicMaterial({ color: 0xa8d3ff }),
+      screenMuted: new THREE.MeshBasicMaterial({ color: 0x244966 }),
+      white: new THREE.MeshStandardMaterial({ color: 0xe5edf5, roughness: 0.4 })
     };
 
-    const addBox = (parent, w, h, d, material, x, y, z) => {
+    const box = (parent, w, h, d, material, x, y, z, cast = true) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
       mesh.position.set(x, y, z);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = true;
       parent.add(mesh);
       return mesh;
     };
 
-    const addScreen = (parent, x, y, z, width, height, kind = "web") => {
-      const frame = addBox(parent, width + 0.18, height + 0.18, 0.18, mat.metal, x, y, z);
-      addBox(parent, width, height, 0.08, mat.screen, x, y, z + 0.11);
-      addBox(parent, width * 0.96, 0.075, 0.025, mat.structure, x, y + height * 0.43, z + 0.17);
-      addBox(parent, 0.12, 0.12, 0.025, mat.orange, x - width * 0.42, y + height * 0.43, z + 0.19);
-      if (kind === "web") {
-        addBox(parent, width * 0.43, height * 0.52, 0.035, mat.blue, x - width * 0.25, y - 0.03, z + 0.17);
-        addBox(parent, width * 0.32, 0.055, 0.025, mat.white, x + width * 0.23, y + height * 0.19, z + 0.18);
-        for (let i = 0; i < 3; i++) addBox(parent, width * (0.28 - i * 0.035), 0.035, 0.02, mat.muted, x + width * 0.19, y + 0.02 - i * 0.13, z + 0.18);
-        addBox(parent, width * 0.29, 0.24, 0.025, mat.orange, x + width * 0.2, y - height * 0.31, z + 0.18);
-      } else {
-        addBox(parent, width * 0.22, height * 0.62, 0.025, mat.structure, x - width * 0.36, y - 0.03, z + 0.18);
-        for (let i = 0; i < 4; i++) {
-          addBox(parent, width * 0.48, 0.045, 0.025, i === 0 ? mat.blue : mat.muted, x + width * 0.12, y + height * 0.22 - i * 0.14, z + 0.18);
-        }
-        for (let i = 0; i < 5; i++) {
-          const bar = addBox(parent, width * 0.055, height * (0.18 + (i % 3) * 0.09), 0.035, i === 3 ? mat.orange : mat.blue, x - width * 0.2 + i * width * 0.1, y - height * 0.31 + (height * (0.18 + (i % 3) * 0.09)) / 2, z + 0.19);
-        }
-      }
-      return frame;
+    const makeSign = (parent, label, x, y, z, side) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0b1724";
+      ctx.fillRect(0, 0, 512, 128);
+      ctx.fillStyle = "#f58220";
+      ctx.fillRect(24, 25, 5, 78);
+      ctx.fillStyle = "#eaf3fc";
+      ctx.font = "600  thirtypx Arial";
+      ctx.font = "600 30px Arial";
+      ctx.fillText(label.toUpperCase(), 52, 76);
+      ctx.fillStyle = "#83b7f2";
+      ctx.font = "16px Arial";
+      ctx.fillText("IVIRRAL TECHNOLOGIES", 54, 101);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide });
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.65), material);
+      sign.position.set(x, y, z);
+      sign.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+      parent.add(sign);
     };
 
-    // A real architectural interior replaces decorative sci-fi geometry.
-    addBox(world, 18, 0.32, 62, mat.dark, 0, -3.25, -10);
-    addBox(world, 18, 0.22, 62, mat.structure, 0, 5.1, -10);
-    addBox(world, 0.32, 8.2, 62, mat.structure, -8.8, 0.8, -10);
-    addBox(world, 0.32, 8.2, 62, mat.structure, 8.8, 0.8, -10);
-
-    // Large architectural ceiling beams and floor panels give scale and depth.
-    for (let i = 0; i < 13; i++) {
-      const z = 12 - i * 4.3;
-      addBox(world, 17.4, 0.16, 0.32, mat.metal, 0, 4.92, z);
-      addBox(world, 17.4, 0.055, 3.7, mat.structure, 0, -3.06, z - 1.9);
-      addBox(world, 0.045, 0.025, 2.8, i % 4 === 0 ? mat.orange : mat.blue, -8.55, 4.78, z - 1.4);
-      addBox(world, 0.045, 0.025, 2.8, mat.blue, 8.55, 4.78, z - 1.4);
-    }
-
-    // Opening: a focused idea is represented by a physical illuminated core,
-    // not a floating decorative orb.
-    const origin = new THREE.Group();
-    origin.position.set(0, 0.35, 7.5);
-    world.add(origin);
-    addBox(origin, 2.5, 2.5, 0.28, mat.metal, 0, 0, 0);
-    addBox(origin, 2.22, 2.22, 0.12, mat.dark, 0, 0, 0.2);
-    addBox(origin, 0.12, 1.55, 0.06, mat.orange, -0.52, 0, 0.29);
-    addBox(origin, 0.78, 0.12, 0.06, mat.blue, 0.05, 0.58, 0.29);
-    addBox(origin, 0.58, 0.12, 0.06, mat.white, 0.15, 0.27, 0.29);
-
-    // Chapter 2: an oversized web experience on a clean architectural display.
-    const webLab = new THREE.Group();
-    webLab.position.set(0, 0.15, 1.4);
-    world.add(webLab);
-    addScreen(webLab, 0, 0.5, 0, 6.3, 3.7, "web");
-    addBox(webLab, 0.24, 1.15, 0.42, mat.metal, 0, -2.05, -0.05);
-    addBox(webLab, 2.1, 0.16, 1.1, mat.structure, 0, -2.68, -0.05);
-    addBox(webLab, 7.3, 0.12, 0.24, mat.blue, 0, -2.85, 0.35);
-
-    // Chapter 3: a product engineering workstation with multiple real UI surfaces.
-    const productLab = new THREE.Group();
-    productLab.position.set(0.3, 0.1, -9.8);
-    world.add(productLab);
-    addScreen(productLab, -1.35, 0.65, 0, 4.1, 2.85, "dashboard");
-    addScreen(productLab, 2.05, 0.1, -0.65, 2.5, 1.9, "dashboard");
-    addBox(productLab, 0.18, 3.4, 0.22, mat.metal, -3.55, 0.35, 0);
-    addBox(productLab, 0.18, 3.4, 0.22, mat.metal, 3.45, 0.35, -0.65);
-    addBox(productLab, 7.4, 0.18, 2.1, mat.structure, 0, -1.55, -0.15);
-
-    // Chapter 4: server and cloud infrastructure as a physical operations aisle.
-    const infrastructure = new THREE.Group();
-    infrastructure.position.set(0, 0.1, -21.5);
-    world.add(infrastructure);
-    for (let side = -1; side <= 1; side += 2) {
-      for (let i = 0; i < 3; i++) {
-        const x = side * (2.7 + i * 1.45);
-        addBox(infrastructure, 1.08, 4.5, 1.35, mat.metal, x, -0.15, -i * 0.32);
-        addBox(infrastructure, 0.94, 4.28, 1.22, mat.dark, x, -0.15, -i * 0.32 + 0.72);
-        for (let shelf = 0; shelf < 7; shelf++) {
-          const y = -1.95 + shelf * 0.58;
-          addBox(infrastructure, 0.74, 0.38, 0.08, mat.structure, x, y, -i * 0.32 + 1.37);
-          addBox(infrastructure, 0.08, 0.045, 0.035, shelf % 3 === 0 ? mat.orange : mat.blue, x - 0.27, y, -i * 0.32 + 1.43);
+    const addMonitor = (parent, x, y, z, w = 1.8, h = 1.15, dashboard = false) => {
+      box(parent, w + 0.12, h + 0.12, 0.12, materials.metal, x, y, z);
+      box(parent, w, h, 0.055, materials.screen, x, y, z + 0.075);
+      box(parent, w * 0.9, 0.055, 0.018, materials.screenMuted, x, y + h * 0.39, z + 0.11);
+      box(parent, 0.08, 0.08, 0.025, materials.orange, x - w * 0.39, y + h * 0.39, z + 0.12);
+      if (dashboard) {
+        for (let i = 0; i < 4; i++) {
+          box(parent, w * 0.18, h * (0.2 + (i % 2) * 0.1), 0.025, i === 2 ? materials.orange : materials.screenBlue, x - w * 0.3 + i * w * 0.2, y - h * 0.22, z + 0.12);
         }
+        for (let i = 0; i < 3; i++) box(parent, w * 0.32, 0.035, 0.02, materials.screenMuted, x + w * 0.22, y + 0.13 - i * 0.15, z + 0.12);
+      } else {
+        box(parent, w * 0.38, h * 0.48, 0.025, materials.screenBlue, x - w * 0.25, y - 0.02, z + 0.12);
+        box(parent, w * 0.26, 0.055, 0.02, materials.screenLight, x + w * 0.23, y + 0.2, z + 0.12);
+        for (let i = 0; i < 3; i++) box(parent, w * 0.25, 0.028, 0.02, materials.screenMuted, x + w * 0.22, y + 0.02 - i * 0.12, z + 0.12);
       }
+      box(parent, 0.12, 0.42, 0.16, materials.metal, x, y - h * 0.5 - 0.2, z);
+      box(parent, 0.75, 0.07, 0.45, materials.dark, x, y - h * 0.5 - 0.43, z);
+    };
+
+    // A single building: long central gallery with six individually furnished rooms.
+    box(world, 5.2, 0.28, 82, materials.dark, 0, -3.15, -31);
+    box(world, 5.2, 0.16, 82, materials.wall, 0, 4.8, -31);
+    box(world, 0.22, 7.9, 82, materials.wall, -2.62, 0.75, -31);
+    box(world, 0.22, 7.9, 82, materials.wall, 2.62, 0.75, -31);
+    for (let i = 0; i < 22; i++) {
+      const z = 8 - i * 3.7;
+      box(world, 5.05, 0.09, 0.16, materials.metal, 0, 4.58, z);
+      box(world, 0.035, 0.025, 2.7, i % 5 === 0 ? materials.orange : materials.blue, -2.43, 4.43, z - 1.3, false);
+      box(world, 0.035, 0.025, 2.7, materials.blue, 2.43, 4.43, z - 1.3, false);
+      box(world, 5.05, 0.035, 0.12, materials.metal, 0, -2.98, z, false);
     }
-    addBox(infrastructure, 1.7, 4.8, 0.16, mat.glass, 0, 0, -0.3);
-    addBox(infrastructure, 0.12, 3.6, 0.08, mat.blue, 0, 0, -0.18);
 
-    // Chapter 5: modular systems fit together into one coherent platform.
-    const ecosystem = new THREE.Group();
-    ecosystem.position.set(0, 0.1, -33.2);
-    world.add(ecosystem);
-    const moduleSpecs = [
-      [-2.6, 0.75, 0, 1.8, 1.5, 1.1], [0, 1.55, -0.45, 2.0, 1.9, 1.25],
-      [2.6, 0.75, 0, 1.8, 1.5, 1.1], [-1.3, -1.05, -0.2, 1.8, 1.45, 1.1],
-      [1.3, -1.05, -0.2, 1.8, 1.45, 1.1]
+    const roomData = [
+      { name: "Reception", z: 3, side: 1, kind: "reception" },
+      { name: "Web Studio", z: -9, side: -1, kind: "web" },
+      { name: "Product Lab", z: -21, side: 1, kind: "product" },
+      { name: "Automation Lab", z: -33, side: -1, kind: "automation" },
+      { name: "Infrastructure", z: -45, side: 1, kind: "server" },
+      { name: "Client Room", z: -57, side: -1, kind: "meeting" }
     ];
-    moduleSpecs.forEach(([x,y,z,w,h,d], index) => {
-      addBox(ecosystem, w, h, d, mat.metal, x, y, z);
-      addBox(ecosystem, w - 0.16, h - 0.16, 0.08, mat.dark, x, y, z + d / 2 + 0.05);
-      addBox(ecosystem, w * 0.55, 0.09, 0.035, index === 2 ? mat.orange : mat.blue, x, y + h * 0.22, z + d / 2 + 0.1);
-      addBox(ecosystem, w * 0.34, 0.055, 0.035, mat.white, x, y - h * 0.02, z + d / 2 + 0.1);
+
+    roomData.forEach((room, index) => {
+      const g = new THREE.Group();
+      g.position.z = room.z;
+      world.add(g);
+      const s = room.side;
+      const inner = s * 2.9;
+      const outer = s * 9.1;
+      const center = s * 5.9;
+
+      // Room floor, ceiling, back wall and end walls. The corridor-facing side stays open.
+      box(g, 6.2, 0.18, 9.4, materials.floor, s * 5.95, -3.04, 0);
+      box(g, 6.2, 0.14, 9.4, materials.wall, s * 5.95, 4.52, 0);
+      box(g, 0.18, 7.55, 9.4, materials.wall, outer, 0.72, 0);
+      box(g, 6.2, 7.55, 0.18, materials.wall, center, 0.72, -4.7);
+      box(g, 6.2, 7.55, 0.18, materials.wall, center, 0.72, 4.7);
+      // Glazed side panels and a wide open entrance make the room readable from the gallery.
+      box(g, 0.07, 6.7, 2.2, materials.glass, inner, 0.72, -3.45, false);
+      box(g, 0.07, 6.7, 2.2, materials.glass, inner, 0.72, 3.45, false);
+      box(g, 0.16, 0.16, 6.4, materials.metal, inner, 4.12, 0, false);
+      box(g, 0.16, 0.16, 6.4, materials.metal, outer, 4.12, 0, false);
+      const roomLight = new THREE.PointLight(index % 2 ? 0x4b91d2 : 0xffd6a4, 34, 15);
+      roomLight.position.set(center, 2.7, 0);
+      g.add(roomLight);
+
+      // Doorway frame and a room identifier mounted just inside the entrance.
+      box(g, 0.16, 5.4, 0.16, materials.metal, inner, -0.1, -2.8);
+      box(g, 0.16, 5.4, 0.16, materials.metal, inner, -0.1, 2.8);
+      makeSign(g, room.name, inner + s * 0.08, 3.35, 0, s);
+
+      if (room.kind === "reception") {
+        box(g, 3.7, 0.95, 1.15, materials.metal, center, -1.95, -0.65);
+        box(g, 3.5, 0.72, 1.02, materials.dark, center, -1.8, -0.65);
+        box(g, 2.4, 0.07, 0.035, materials.orange, center, -1.65, -0.12, false);
+        box(g, 1.4, 0.07, 0.035, materials.blue, center, -1.42, -0.12, false);
+        box(g, 1.25, 2.6, 0.18, materials.metal, center, 0.55, -3.7);
+        box(g, 1.08, 2.42, 0.06, materials.dark, center, 0.55, -3.58);
+        box(g, 0.12, 1.75, 0.04, materials.orange, center - 0.32, 0.55, -3.52);
+        box(g, 0.62, 0.1, 0.04, materials.blue, center + 0.12, 1.12, -3.52);
+      } else if (room.kind === "web" || room.kind === "product") {
+        box(g, 4.9, 0.16, 1.65, materials.dark, center, -2.2, -0.5);
+        addMonitor(g, center - 1.35, 0.55, -1.15, 1.75, 1.15, room.kind === "product");
+        addMonitor(g, center + 1.15, 0.55, -1.15, 1.75, 1.15, true);
+        box(g, 0.18, 0.72, 0.18, materials.metal, center, -2.55, 0.5);
+        box(g, 2.8, 0.1, 0.85, materials.dark, center, -2.15, 0.5);
+        addMonitor(g, center, 1.65, -3.85, 2.65, 1.55, room.kind === "product");
+      } else if (room.kind === "automation") {
+        box(g, 4.8, 0.18, 1.45, materials.dark, center, -2.25, -0.8);
+        for (let i = 0; i < 4; i++) {
+          const x = center - 1.8 + i * 1.2;
+          box(g, 0.82, 0.92, 0.16, materials.metal, x, -1.7, -0.8);
+          box(g, 0.68, 0.7, 0.055, materials.dark, x, -1.68, -0.69);
+          box(g, 0.4, 0.06, 0.025, i === 2 ? materials.orange : materials.blue, x, -1.55, -0.65, false);
+        }
+        addMonitor(g, center, 1.15, -3.85, 3.1, 1.8, true);
+        for (let i = 0; i < 3; i++) box(g, 0.65, 0.65, 0.65, materials.blue, center - 1.5 + i * 1.5, -2.25, 1.7);
+      } else if (room.kind === "server") {
+        for (let rack = 0; rack < 3; rack++) {
+          const x = center - 2 + rack * 2;
+          box(g, 1.35, 5.5, 1.0, materials.metal, x, -0.22, -0.55);
+          box(g, 1.2, 5.28, 0.82, materials.dark, x, -0.22, 0.02);
+          for (let shelf = 0; shelf < 8; shelf++) {
+            const y = -2.55 + shelf * 0.65;
+            box(g, 0.98, 0.42, 0.045, materials.wall, x, y, 0.46);
+            box(g, 0.12, 0.045, 0.025, shelf % 3 === 0 ? materials.orange : materials.blue, x - 0.36, y, 0.49, false);
+            box(g, 0.34, 0.025, 0.025, materials.metal, x + 0.12, y, 0.49, false);
+          }
+        }
+      } else if (room.kind === "meeting") {
+        box(g, 4.1, 0.22, 2.35, materials.metal, center, -1.75, -0.25);
+        box(g, 3.9, 0.12, 2.15, materials.wall, center, -1.58, -0.25);
+        for (let chair = 0; chair < 4; chair++) {
+          const x = center - 2.15 + chair * 1.43;
+          box(g, 0.72, 0.18, 0.72, materials.dark, x, -2.25, 1.65);
+          box(g, 0.72, 1.05, 0.16, materials.metal, x, -1.72, 2.0);
+        }
+        addMonitor(g, center, 1.5, -3.9, 3.2, 1.75, true);
+        box(g, 0.09, 2.0, 0.09, materials.blue, center - 2.3, -1.9, -3.5);
+        box(g, 0.09, 2.0, 0.09, materials.orange, center + 2.3, -1.9, -3.5);
+      }
     });
-    addBox(ecosystem, 7.8, 0.16, 0.16, mat.blue, 0, -2.1, 0.5);
-    addBox(ecosystem, 0.16, 0.16, 4.1, mat.orange, 0, -0.05, 0.5);
 
-    // The world is anchored by a restrained brand monument, not a generic portal.
-    const brandMonument = new THREE.Group();
-    brandMonument.position.set(0, 0.2, -39);
-    world.add(brandMonument);
-    addBox(brandMonument, 4.8, 5.2, 0.48, mat.metal, 0, 0, 0);
-    addBox(brandMonument, 4.48, 4.88, 0.12, mat.dark, 0, 0, 0.31);
-    addBox(brandMonument, 0.13, 3.65, 0.06, mat.orange, -1.35, 0, 0.4);
-    addBox(brandMonument, 1.9, 0.12, 0.06, mat.blue, 0.15, 1.1, 0.4);
-    addBox(brandMonument, 1.35, 0.1, 0.06, mat.white, 0.42, 0.75, 0.4);
-
-    const cameraPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.8, 15), new THREE.Vector3(0, 0.65, 8),
-      new THREE.Vector3(0.1, 0.35, -1), new THREE.Vector3(0, 0.45, -11),
-      new THREE.Vector3(0, 0.5, -22), new THREE.Vector3(0, 0.4, -35),
-      new THREE.Vector3(0, 0.25, -42)
-    ]);
+    // The camera travels along the gallery, then turns into each room's open entrance.
+    const cameraPoints = [
+      new THREE.Vector3(0, 0.25, 12),
+      new THREE.Vector3(0.9, 0.05, 6.5),
+      new THREE.Vector3(-0.8, 0.05, -5.5),
+      new THREE.Vector3(0.9, 0.05, -17.5),
+      new THREE.Vector3(-0.8, 0.05, -29.5),
+      new THREE.Vector3(0.9, 0.05, -41.5),
+      new THREE.Vector3(-0.8, 0.05, -53.5),
+      new THREE.Vector3(0, 0.1, -64)
+    ];
+    const lookPoints = [
+      new THREE.Vector3(0, 0.1, 4),
+      new THREE.Vector3(5.8, 0.2, 3),
+      new THREE.Vector3(-5.8, 0.2, -9),
+      new THREE.Vector3(5.8, 0.2, -21),
+      new THREE.Vector3(-5.8, 0.2, -33),
+      new THREE.Vector3(5.8, 0.2, -45),
+      new THREE.Vector3(-5.8, 0.2, -57),
+      new THREE.Vector3(0, 0.2, -66)
+    ];
+    const cameraPath = new THREE.CatmullRomCurve3(cameraPoints);
+    const lookPath = new THREE.CatmullRomCurve3(lookPoints);
 
     const resize = () => {
       const width = element.clientWidth || window.innerWidth;
       const height = element.clientHeight || window.innerHeight;
       camera.aspect = width / height;
-      camera.fov = width < 700 ? 54 : 43;
+      camera.fov = width < 700 ? 58 : 48;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     };
-    const observer = new ResizeObserver(resize);
-    observer.observe(element);
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(element);
     resize();
 
     let frame = 0;
@@ -198,34 +250,42 @@ export default function SceneCanvas() {
       targetProgress = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
     };
     const onPointer = (event) => {
+      if (reducedMotion) return;
       pointerX = (event.clientX / window.innerWidth - 0.5) * 0.12;
-      pointerY = (event.clientY / window.innerHeight - 0.5) * 0.07;
+      pointerY = (event.clientY / window.innerHeight - 0.5) * 0.06;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
     onScroll();
 
+    const clock = new THREE.Clock();
     const render = () => {
       frame = requestAnimationFrame(render);
-      currentProgress += (targetProgress - currentProgress) * 0.065;
+      const ease = reducedMotion ? 1 : 0.055;
+      currentProgress += (targetProgress - currentProgress) * ease;
       const point = cameraPath.getPointAt(currentProgress);
-      const ahead = cameraPath.getPointAt(Math.min(0.999, currentProgress + 0.018));
-      camera.position.lerp(new THREE.Vector3(point.x + pointerX, point.y + 1.1 + pointerY, point.z), 0.1);
-      camera.lookAt(ahead.x, ahead.y + 0.45, ahead.z);
+      const target = lookPath.getPointAt(currentProgress);
+      camera.position.set(point.x + pointerX, point.y + 1.05 + pointerY, point.z);
+      camera.lookAt(target);
+      const pulse = 0.82 + Math.sin(clock.elapsedTime * 2.1) * 0.18;
+      corridorBlue.intensity = 95 * pulse;
       renderer.render(scene, camera);
     };
     render();
 
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      resizeObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);
       scene.traverse((object) => {
         if (object.geometry) object.geometry.dispose();
         if (object.material) {
-          const materials = Array.isArray(object.material) ? object.material : [object.material];
-          materials.forEach((material) => material.dispose());
+          const list = Array.isArray(object.material) ? object.material : [object.material];
+          list.forEach((material) => {
+            if (material.map) material.map.dispose();
+            material.dispose();
+          });
         }
       });
       renderer.dispose();
