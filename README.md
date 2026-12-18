@@ -1,39 +1,25 @@
 # Ivirral Cinematic Website
 
-An independent cinematic web experience for Ivirral Technologies.
+A separate immersive website experience for Ivirral Technologies.
+
+## Direction
+
+The experience is designed as one continuous 3D environment. A single camera path travels through a shared architectural world as the visitor scrolls. The environment carries the story from an initial spark to digital experiences, applications, connected operations and the Ivirral identity.
 
 ## Stack
 
 - React + Vite
-- Three.js for the interactive digital-orbit scene
-- GSAP + ScrollTrigger for scroll-controlled storytelling
+- Three.js for the continuous real-time 3D environment
 - Lucide icons
 
 ## Local development
 
-```bash
-npm install
-npm run dev
-```
+Install dependencies with npm install, then start the development server with npm run dev.
 
-Create a production build:
+Create a production build with npm run build and preview it with npm run preview.
 
-```bash
-npm run build
-npm run preview
-```
+## Important
 
-## Brand
+This is a fresh procedural 3D foundation, not pre-rendered cinematic footage. The next production stage is to review the actual rendered result, then refine geometry, lighting, materials, camera choreography and performance. No browser or production-build verification is claimed yet.
 
-The experience uses Ivirral Technologies' existing brand artwork and the core palette:
-
-- Deep navy: `#07111f`
-- Technology blue: `#438be8`
-- Light blue: `#9acbff`
-- Orange: `#f58220`
-
-## Project status
-
-This is a separate development project. It does not replace or modify the existing Ivirral Technologies website. The initial experience includes a cinematic hero, a Three.js digital ecosystem scene, scroll-led chapters, service capabilities and a contact call to action.
-
-Before launch, complete browser/device checks, performance tuning, accessibility review and enquiry workflow integration.
+This repository is separate from the existing public Ivirral Technologies website.
