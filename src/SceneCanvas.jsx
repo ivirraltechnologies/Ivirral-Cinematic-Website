@@ -9,188 +9,178 @@ export default function SceneCanvas() {
     if (!element) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050a12);
-    scene.fog = new THREE.FogExp2(0x050a12, 0.012);
+    scene.background = new THREE.Color(0x050b14);
+    scene.fog = new THREE.Fog(0x050b14, 20, 66);
 
-    const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 180);
-    camera.position.set(0, 1.1, 14);
+    const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 150);
+    camera.position.set(0, 1.4, 15);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.12;
     element.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0x9ebfe8, 0x10131b, 1.4));
-    const key = new THREE.DirectionalLight(0xdceaff, 2.4);
-    key.position.set(-5, 9, 8);
+    scene.add(new THREE.HemisphereLight(0xb6d4f3, 0x101923, 1.45));
+    const key = new THREE.DirectionalLight(0xe6f1ff, 2.5);
+    key.position.set(-7, 11, 8);
     scene.add(key);
-    const blueLight = new THREE.PointLight(0x287bd6, 170, 34);
-    blueLight.position.set(-5, 2, -9);
-    scene.add(blueLight);
-    const amberLight = new THREE.PointLight(0xf58220, 110, 25);
-    amberLight.position.set(4, -1, -25);
-    scene.add(amberLight);
+    const blueFill = new THREE.PointLight(0x287bd6, 115, 38);
+    blueFill.position.set(-6, 3, -8);
+    scene.add(blueFill);
+    const warmFill = new THREE.PointLight(0xf58220, 65, 25);
+    warmFill.position.set(5, 1, -28);
+    scene.add(warmFill);
 
     const world = new THREE.Group();
     scene.add(world);
-    const materials = {
-      dark: new THREE.MeshStandardMaterial({ color: 0x101d2c, metalness: 0.78, roughness: 0.28 }),
-      steel: new THREE.MeshStandardMaterial({ color: 0x8da8c5, metalness: 0.88, roughness: 0.2 }),
-      glass: new THREE.MeshPhysicalMaterial({ color: 0x4f91d1, metalness: 0.3, roughness: 0.12, transparent: true, opacity: 0.42, transmission: 0.25, thickness: 0.8, side: THREE.DoubleSide }),
-      blue: new THREE.MeshBasicMaterial({ color: 0x69b7ff }),
+
+    const mat = {
+      structure: new THREE.MeshStandardMaterial({ color: 0x17283b, metalness: 0.76, roughness: 0.3 }),
+      metal: new THREE.MeshStandardMaterial({ color: 0x829bb5, metalness: 0.86, roughness: 0.24 }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x091522, metalness: 0.55, roughness: 0.32 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: 0x284e70, metalness: 0.28, roughness: 0.16, transparent: true, opacity: 0.68, clearcoat: 1 }),
+      screen: new THREE.MeshBasicMaterial({ color: 0x0c1b2b }),
+      blue: new THREE.MeshBasicMaterial({ color: 0x4da5ff }),
       orange: new THREE.MeshBasicMaterial({ color: 0xf58220 }),
-      panel: new THREE.MeshPhysicalMaterial({ color: 0x172a40, metalness: 0.48, roughness: 0.24, clearcoat: 0.9 })
+      white: new THREE.MeshBasicMaterial({ color: 0xd5e8ff }),
+      muted: new THREE.MeshBasicMaterial({ color: 0x34516d })
     };
 
-    // A single architectural spine carries every chapter through the same world.
-    const spinePoints = [
-      new THREE.Vector3(0, 0, 15), new THREE.Vector3(0, 0.2, 7),
-      new THREE.Vector3(0.6, 0.6, -2), new THREE.Vector3(-0.6, 0.2, -11),
-      new THREE.Vector3(0, 0.7, -21), new THREE.Vector3(0, 0.2, -34)
+    const addBox = (parent, w, h, d, material, x, y, z) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      mesh.position.set(x, y, z);
+      parent.add(mesh);
+      return mesh;
+    };
+
+    const addScreen = (parent, x, y, z, width, height, kind = "web") => {
+      const frame = addBox(parent, width + 0.18, height + 0.18, 0.18, mat.metal, x, y, z);
+      addBox(parent, width, height, 0.08, mat.screen, x, y, z + 0.11);
+      addBox(parent, width * 0.96, 0.075, 0.025, mat.structure, x, y + height * 0.43, z + 0.17);
+      addBox(parent, 0.12, 0.12, 0.025, mat.orange, x - width * 0.42, y + height * 0.43, z + 0.19);
+      if (kind === "web") {
+        addBox(parent, width * 0.43, height * 0.52, 0.035, mat.blue, x - width * 0.25, y - 0.03, z + 0.17);
+        addBox(parent, width * 0.32, 0.055, 0.025, mat.white, x + width * 0.23, y + height * 0.19, z + 0.18);
+        for (let i = 0; i < 3; i++) addBox(parent, width * (0.28 - i * 0.035), 0.035, 0.02, mat.muted, x + width * 0.19, y + 0.02 - i * 0.13, z + 0.18);
+        addBox(parent, width * 0.29, 0.24, 0.025, mat.orange, x + width * 0.2, y - height * 0.31, z + 0.18);
+      } else {
+        addBox(parent, width * 0.22, height * 0.62, 0.025, mat.structure, x - width * 0.36, y - 0.03, z + 0.18);
+        for (let i = 0; i < 4; i++) {
+          addBox(parent, width * 0.48, 0.045, 0.025, i === 0 ? mat.blue : mat.muted, x + width * 0.12, y + height * 0.22 - i * 0.14, z + 0.18);
+        }
+        for (let i = 0; i < 5; i++) {
+          const bar = addBox(parent, width * 0.055, height * (0.18 + (i % 3) * 0.09), 0.035, i === 3 ? mat.orange : mat.blue, x - width * 0.2 + i * width * 0.1, y - height * 0.31 + (height * (0.18 + (i % 3) * 0.09)) / 2, z + 0.19);
+        }
+      }
+      return frame;
+    };
+
+    // A real architectural interior replaces decorative sci-fi geometry.
+    addBox(world, 18, 0.32, 62, mat.dark, 0, -3.25, -10);
+    addBox(world, 18, 0.22, 62, mat.structure, 0, 5.1, -10);
+    addBox(world, 0.32, 8.2, 62, mat.structure, -8.8, 0.8, -10);
+    addBox(world, 0.32, 8.2, 62, mat.structure, 8.8, 0.8, -10);
+
+    // Large architectural ceiling beams and floor panels give scale and depth.
+    for (let i = 0; i < 13; i++) {
+      const z = 12 - i * 4.3;
+      addBox(world, 17.4, 0.16, 0.32, mat.metal, 0, 4.92, z);
+      addBox(world, 17.4, 0.055, 3.7, mat.structure, 0, -3.06, z - 1.9);
+      addBox(world, 0.045, 0.025, 2.8, i % 4 === 0 ? mat.orange : mat.blue, -8.55, 4.78, z - 1.4);
+      addBox(world, 0.045, 0.025, 2.8, mat.blue, 8.55, 4.78, z - 1.4);
+    }
+
+    // Opening: a focused idea is represented by a physical illuminated core,
+    // not a floating decorative orb.
+    const origin = new THREE.Group();
+    origin.position.set(0, 0.35, 7.5);
+    world.add(origin);
+    addBox(origin, 2.5, 2.5, 0.28, mat.metal, 0, 0, 0);
+    addBox(origin, 2.22, 2.22, 0.12, mat.dark, 0, 0, 0.2);
+    addBox(origin, 0.12, 1.55, 0.06, mat.orange, -0.52, 0, 0.29);
+    addBox(origin, 0.78, 0.12, 0.06, mat.blue, 0.05, 0.58, 0.29);
+    addBox(origin, 0.58, 0.12, 0.06, mat.white, 0.15, 0.27, 0.29);
+
+    // Chapter 2: an oversized web experience on a clean architectural display.
+    const webLab = new THREE.Group();
+    webLab.position.set(0, 0.15, 1.4);
+    world.add(webLab);
+    addScreen(webLab, 0, 0.5, 0, 6.3, 3.7, "web");
+    addBox(webLab, 0.24, 1.15, 0.42, mat.metal, 0, -2.05, -0.05);
+    addBox(webLab, 2.1, 0.16, 1.1, mat.structure, 0, -2.68, -0.05);
+    addBox(webLab, 7.3, 0.12, 0.24, mat.blue, 0, -2.85, 0.35);
+
+    // Chapter 3: a product engineering workstation with multiple real UI surfaces.
+    const productLab = new THREE.Group();
+    productLab.position.set(0.3, 0.1, -9.8);
+    world.add(productLab);
+    addScreen(productLab, -1.35, 0.65, 0, 4.1, 2.85, "dashboard");
+    addScreen(productLab, 2.05, 0.1, -0.65, 2.5, 1.9, "dashboard");
+    addBox(productLab, 0.18, 3.4, 0.22, mat.metal, -3.55, 0.35, 0);
+    addBox(productLab, 0.18, 3.4, 0.22, mat.metal, 3.45, 0.35, -0.65);
+    addBox(productLab, 7.4, 0.18, 2.1, mat.structure, 0, -1.55, -0.15);
+
+    // Chapter 4: server and cloud infrastructure as a physical operations aisle.
+    const infrastructure = new THREE.Group();
+    infrastructure.position.set(0, 0.1, -21.5);
+    world.add(infrastructure);
+    for (let side = -1; side <= 1; side += 2) {
+      for (let i = 0; i < 3; i++) {
+        const x = side * (2.7 + i * 1.45);
+        addBox(infrastructure, 1.08, 4.5, 1.35, mat.metal, x, -0.15, -i * 0.32);
+        addBox(infrastructure, 0.94, 4.28, 1.22, mat.dark, x, -0.15, -i * 0.32 + 0.72);
+        for (let shelf = 0; shelf < 7; shelf++) {
+          const y = -1.95 + shelf * 0.58;
+          addBox(infrastructure, 0.74, 0.38, 0.08, mat.structure, x, y, -i * 0.32 + 1.37);
+          addBox(infrastructure, 0.08, 0.045, 0.035, shelf % 3 === 0 ? mat.orange : mat.blue, x - 0.27, y, -i * 0.32 + 1.43);
+        }
+      }
+    }
+    addBox(infrastructure, 1.7, 4.8, 0.16, mat.glass, 0, 0, -0.3);
+    addBox(infrastructure, 0.12, 3.6, 0.08, mat.blue, 0, 0, -0.18);
+
+    // Chapter 5: modular systems fit together into one coherent platform.
+    const ecosystem = new THREE.Group();
+    ecosystem.position.set(0, 0.1, -33.2);
+    world.add(ecosystem);
+    const moduleSpecs = [
+      [-2.6, 0.75, 0, 1.8, 1.5, 1.1], [0, 1.55, -0.45, 2.0, 1.9, 1.25],
+      [2.6, 0.75, 0, 1.8, 1.5, 1.1], [-1.3, -1.05, -0.2, 1.8, 1.45, 1.1],
+      [1.3, -1.05, -0.2, 1.8, 1.45, 1.1]
     ];
-    const cameraPath = new THREE.CatmullRomCurve3(spinePoints);
-    const railPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-3.4, -1.1, 15), new THREE.Vector3(-3.1, -0.8, 5),
-      new THREE.Vector3(-2.6, -0.3, -5), new THREE.Vector3(-3.2, -0.9, -16),
-      new THREE.Vector3(-2.8, -0.4, -34)
+    moduleSpecs.forEach(([x,y,z,w,h,d], index) => {
+      addBox(ecosystem, w, h, d, mat.metal, x, y, z);
+      addBox(ecosystem, w - 0.16, h - 0.16, 0.08, mat.dark, x, y, z + d / 2 + 0.05);
+      addBox(ecosystem, w * 0.55, 0.09, 0.035, index === 2 ? mat.orange : mat.blue, x, y + h * 0.22, z + d / 2 + 0.1);
+      addBox(ecosystem, w * 0.34, 0.055, 0.035, mat.white, x, y - h * 0.02, z + d / 2 + 0.1);
+    });
+    addBox(ecosystem, 7.8, 0.16, 0.16, mat.blue, 0, -2.1, 0.5);
+    addBox(ecosystem, 0.16, 0.16, 4.1, mat.orange, 0, -0.05, 0.5);
+
+    // The world is anchored by a restrained brand monument, not a generic portal.
+    const brandMonument = new THREE.Group();
+    brandMonument.position.set(0, 0.2, -39);
+    world.add(brandMonument);
+    addBox(brandMonument, 4.8, 5.2, 0.48, mat.metal, 0, 0, 0);
+    addBox(brandMonument, 4.48, 4.88, 0.12, mat.dark, 0, 0, 0.31);
+    addBox(brandMonument, 0.13, 3.65, 0.06, mat.orange, -1.35, 0, 0.4);
+    addBox(brandMonument, 1.9, 0.12, 0.06, mat.blue, 0.15, 1.1, 0.4);
+    addBox(brandMonument, 1.35, 0.1, 0.06, mat.white, 0.42, 0.75, 0.4);
+
+    const cameraPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.8, 15), new THREE.Vector3(0, 0.65, 8),
+      new THREE.Vector3(0.1, 0.35, -1), new THREE.Vector3(0, 0.45, -11),
+      new THREE.Vector3(0, 0.5, -22), new THREE.Vector3(0, 0.4, -35),
+      new THREE.Vector3(0, 0.25, -42)
     ]);
-    const railPath2 = new THREE.CatmullRomCurve3(railPath.getPoints(40).map((p) => new THREE.Vector3(-p.x, p.y, p.z)));
-    [railPath, railPath2].forEach((path, index) => {
-      const rail = new THREE.Mesh(new THREE.TubeGeometry(path, 180, 0.035, 8, false), index ? materials.orange : materials.blue);
-      world.add(rail);
-    });
-
-    // Repeating structural ribs make the camera journey feel like one continuous place.
-    for (let i = 0; i < 18; i++) {
-      const z = 13 - i * 2.65;
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(4.4 + Math.sin(i * 0.5) * 0.35, 0.025, 8, 120), i % 5 === 0 ? materials.orange : materials.steel);
-      ring.position.set(Math.sin(i * 0.42) * 0.45, Math.cos(i * 0.35) * 0.3, z);
-      ring.rotation.x = Math.PI / 2 + Math.sin(i * 0.25) * 0.08;
-      ring.scale.y = 0.72;
-      world.add(ring);
-      const crossbar = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.035, 0.06), materials.dark);
-      crossbar.position.set(ring.position.x, ring.position.y - 2.4, z);
-      world.add(crossbar);
-    }
-
-    // The original spark travels through the same architecture.
-    const spark = new THREE.Group();
-    const sparkCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.24, 2), new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0x2b8de8, emissiveIntensity: 2.2, metalness: 0.25, roughness: 0.12 }));
-    spark.add(sparkCore);
-    const sparkHalo = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.018, 8, 80), materials.orange);
-    sparkHalo.rotation.x = 0.8;
-    spark.add(sparkHalo);
-    const sparkLight = new THREE.PointLight(0x5caeff, 90, 9);
-    spark.add(sparkLight);
-    world.add(spark);
-
-    // Chapter two: a dimensional web surface, built from physical planes and light.
-    const webScene = new THREE.Group();
-    webScene.position.set(-0.1, 0.2, 5.8);
-    world.add(webScene);
-    const webFrame = new THREE.Mesh(new THREE.BoxGeometry(5.8, 3.35, 0.12), materials.steel);
-    webScene.add(webFrame);
-    const webFace = new THREE.Mesh(new THREE.BoxGeometry(5.58, 3.13, 0.05), materials.panel);
-    webFace.position.z = 0.08;
-    webScene.add(webFace);
-    for (let i = 0; i < 5; i++) {
-      const line = new THREE.Mesh(new THREE.BoxGeometry(4.65 - i * 0.32, 0.035, 0.025), i === 0 ? materials.orange : materials.blue);
-      line.position.set(-0.1, 0.85 - i * 0.38, 0.12);
-      webScene.add(line);
-    }
-    const webOrb = new THREE.Mesh(new THREE.SphereGeometry(0.48, 32, 32), materials.glass);
-    webOrb.position.set(1.75, -0.45, 0.18);
-    webScene.add(webOrb);
-
-    // Chapter three: stacked application surfaces in the same material language.
-    const appScene = new THREE.Group();
-    appScene.position.set(0.4, 0.25, -2.5);
-    world.add(appScene);
-    for (let i = 0; i < 4; i++) {
-      const card = new THREE.Mesh(new THREE.BoxGeometry(3.6 - i * 0.25, 2.35 - i * 0.15, 0.1), i === 0 ? materials.steel : materials.panel);
-      card.position.set((i - 1.5) * 0.42, (i - 1.5) * -0.24, -i * 0.34);
-      card.rotation.y = (i - 1.5) * -0.08;
-      appScene.add(card);
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.045, 0.035), i === 0 ? materials.orange : materials.blue);
-      bar.position.set(card.position.x - 0.1, card.position.y + 0.55, card.position.z + 0.08);
-      appScene.add(bar);
-    }
-
-    // Chapter four: a network that grows out of the architecture.
-    const network = new THREE.Group();
-    network.position.set(0, 0.2, -10.5);
-    world.add(network);
-    const nodes = [];
-    const nodePositions = [[-2.6,0.8,0],[0,1.55,-0.2],[2.5,0.55,0],[-1.4,-1.1,-0.3],[1.25,-1.25,-0.2],[0,0,1.2]];
-    nodePositions.forEach((position, index) => {
-      const node = new THREE.Mesh(new THREE.IcosahedronGeometry(index === 1 ? 0.38 : 0.25, 1), index === 2 ? materials.orange : materials.glass);
-      node.position.set(...position);
-      network.add(node);
-      nodes.push(node.position.clone());
-    });
-    [[0,1],[1,2],[0,3],[3,4],[4,2],[1,5],[5,3],[5,4]].forEach(([a,b], index) => {
-      const points = [nodes[a], nodes[b]];
-      const link = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 24, 0.018, 6, false), index % 3 === 0 ? materials.orange : materials.blue);
-      network.add(link);
-    });
-
-
-    // Final chapter: the separate forms resolve into one quiet central monument.
-    const finale = new THREE.Group();
-    finale.position.set(0, 0.25, -18.2);
-    world.add(finale);
-    const monolith = new THREE.Mesh(new THREE.BoxGeometry(1.35, 4.6, 0.42), materials.steel);
-    monolith.position.set(0, 0, -0.4);
-    monolith.rotation.z = -0.08;
-    finale.add(monolith);
-    const monolithFace = new THREE.Mesh(new THREE.BoxGeometry(1.08, 4.28, 0.08), materials.panel);
-    monolithFace.position.set(0, 0, -0.14);
-    finale.add(monolithFace);
-    const monolithLine = new THREE.Mesh(new THREE.BoxGeometry(0.055, 3.1, 0.04), materials.orange);
-    monolithLine.position.set(0.28, 0, -0.08);
-    finale.add(monolithLine);
-    const finaleRing = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.025, 8, 140), materials.blue);
-    finaleRing.rotation.x = Math.PI / 2;
-    finaleRing.position.y = -1.8;
-    finale.add(finaleRing);
-
-    // Distant architectural silhouettes anchor the scene; they never dissolve between sections.
-    for (let i = 0; i < 34; i++) {
-      const height = 1.2 + ((i * 17) % 9) * 0.46;
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(0.34, height, 0.42), materials.dark);
-      tower.position.set((i % 2 ? 1 : -1) * (5.2 + Math.floor(i / 2) * 0.52), -2.8 + height / 2, 8 - Math.floor(i / 2) * 2.1);
-      world.add(tower);
-    }
-
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 70), new THREE.MeshStandardMaterial({ color: 0x081421, metalness: 0.62, roughness: 0.35 }));
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, -3.1, -9);
-    world.add(floor);
-    const floorGrid = new THREE.GridHelper(18, 42, 0x24517b, 0x132a40);
-    floorGrid.position.set(0, -3.07, -9);
-    floorGrid.material.transparent = true;
-    floorGrid.material.opacity = 0.28;
-    world.add(floorGrid);
-
-    const particleCount = window.innerWidth < 700 ? 280 : 620;
-    const particlePositions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      particlePositions[i * 3] = (Math.random() - 0.5) * 17;
-      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 8;
-      particlePositions[i * 3 + 2] = 12 - Math.random() * 52;
-    }
-    const particleGeometry = new THREE.BufferGeometry();
-    particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
-    const particles = new THREE.Points(particleGeometry, new THREE.PointsMaterial({ color: 0x8bbfff, size: 0.025, transparent: true, opacity: 0.62 }));
-    world.add(particles);
 
     const resize = () => {
       const width = element.clientWidth || window.innerWidth;
       const height = element.clientHeight || window.innerHeight;
       camera.aspect = width / height;
-      camera.fov = width < 700 ? 58 : 48;
+      camera.fov = width < 700 ? 54 : 43;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     };
@@ -208,30 +198,20 @@ export default function SceneCanvas() {
       targetProgress = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
     };
     const onPointer = (event) => {
-      pointerX = (event.clientX / window.innerWidth - 0.5) * 0.18;
-      pointerY = (event.clientY / window.innerHeight - 0.5) * 0.1;
+      pointerX = (event.clientX / window.innerWidth - 0.5) * 0.12;
+      pointerY = (event.clientY / window.innerHeight - 0.5) * 0.07;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
     onScroll();
 
-    const clock = new THREE.Clock();
     const render = () => {
       frame = requestAnimationFrame(render);
-      const elapsed = clock.getElapsedTime();
-      currentProgress += (targetProgress - currentProgress) * 0.055;
-      const t = currentProgress;
-      const point = cameraPath.getPointAt(t);
-      const ahead = cameraPath.getPointAt(Math.min(0.999, t + 0.025));
-      camera.position.lerp(new THREE.Vector3(point.x + pointerX, point.y + 1.05 + pointerY, point.z), 0.09);
-      camera.lookAt(ahead.x, ahead.y + 0.55, ahead.z);
-      spark.position.copy(cameraPath.getPointAt(Math.min(0.995, t * 0.92 + 0.035)));
-      spark.rotation.y = elapsed * 0.42;
-      spark.rotation.z = elapsed * 0.22;
-      webScene.rotation.y = Math.sin(elapsed * 0.22) * 0.025;
-      appScene.rotation.y = Math.sin(elapsed * 0.18 + 1) * 0.035;
-      network.rotation.y = Math.sin(elapsed * 0.16) * 0.08;
-      particles.rotation.y = elapsed * 0.003;
+      currentProgress += (targetProgress - currentProgress) * 0.065;
+      const point = cameraPath.getPointAt(currentProgress);
+      const ahead = cameraPath.getPointAt(Math.min(0.999, currentProgress + 0.018));
+      camera.position.lerp(new THREE.Vector3(point.x + pointerX, point.y + 1.1 + pointerY, point.z), 0.1);
+      camera.lookAt(ahead.x, ahead.y + 0.45, ahead.z);
       renderer.render(scene, camera);
     };
     render();
@@ -244,8 +224,8 @@ export default function SceneCanvas() {
       scene.traverse((object) => {
         if (object.geometry) object.geometry.dispose();
         if (object.material) {
-          const list = Array.isArray(object.material) ? object.material : [object.material];
-          list.forEach((material) => material.dispose());
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((material) => material.dispose());
         }
       });
       renderer.dispose();
