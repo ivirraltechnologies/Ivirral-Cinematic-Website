@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 
 export default function SceneCanvas() {
   const host = useRef(null);
@@ -118,63 +120,73 @@ export default function SceneCanvas() {
       return laptop;
     };
 
-    // Human-scale office cast with natural proportions, clothing, skin, hair and articulated movement.
-    const robots = [];
-    const makeRobot = (parent, x, y, z, pose = "walk", scale = 1, variant = 0) => {
-      const root = new THREE.Group(); root.position.set(x, y, z); root.scale.setScalar(scale); parent.add(root);
-      const shirt = [mat.shirtBlue, mat.shirtLight, mat.shirtOlive, mat.dark][variant % 4];
-      const skin = variant % 2 ? mat.skinLight : mat.skin;
-      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.27, .48, 5, 10), shirt);
-      torso.position.set(0, 1.36, 0); torso.scale.set(1, 1, .72); root.add(torso);
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(.085, .1, .17, 10), skin);
-      neck.position.set(0, 1.72, 0); root.add(neck);
-      const head = new THREE.Group(); head.position.set(0, 1.94, 0); root.add(head);
-      const face = new THREE.Mesh(new THREE.SphereGeometry(.205, 16, 12), skin);
-      face.scale.set(.82, 1.08, .9); head.add(face);
-      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(.21, 14, 9, 0, Math.PI * 2, 0, Math.PI * .56), mat.hair);
-      hairCap.position.y = .075; hairCap.scale.set(.9, .85, .94); head.add(hairCap);
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x29221f });
-      for (const ex of [-.068, .068]) {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), eyeMat);
-        eye.position.set(ex, .015, .178); head.add(eye);
+    // Asset-based human cast: rigged, textured characters replace the primitive robot figures.
+    const people = [];
+    const characterLoader = new GLTFLoader();
+    const characterUrls = [
+      "https://models.vinish.dev/people/casual-man.glb",
+      "https://models.vinish.dev/people/casual-woman.glb",
+      "https://models.vinish.dev/people/business-man.glb",
+      "https://models.vinish.dev/people/business-woman.glb",
+      "https://vinish-models.pages.dev/business-people/businesswoman-with-tablet.glb",
+      "https://vinish-models.pages.dev/business-people/man-walking-with-phone.glb"
+    ];
+    const characterCache = new Map();
+    const getCharacter = (url) => {
+      if (!characterCache.has(url)) {
+        characterCache.set(url, new Promise((resolve, reject) => {
+          characterLoader.load(url, resolve, undefined, reject);
+        }));
       }
-      const armL = new THREE.Group(); armL.position.set(-.29, 1.57, 0); root.add(armL);
-      const armR = new THREE.Group(); armR.position.set(.29, 1.57, 0); root.add(armR);
-      const makeArm = (arm, sign) => {
-        const upper = new THREE.Mesh(new THREE.CapsuleGeometry(.085, .31, 4, 8), shirt);
-        upper.position.y = -.22; arm.add(upper);
-        const elbow = new THREE.Mesh(new THREE.SphereGeometry(.082, 10, 8), skin); elbow.position.y = -.43; arm.add(elbow);
-        const lower = new THREE.Mesh(new THREE.CapsuleGeometry(.065, .31, 4, 8), skin);
-        lower.position.set(0, -.63, .01); arm.add(lower);
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(.075, 10, 8), skin);
-        hand.position.set(0, -.84, .035); arm.add(hand);
+      return characterCache.get(url);
+    };
+    const makePerson = (parent, x, y, z, pose = "walk", scale = 1, variant = 0) => {
+      const root = new THREE.Group();
+      root.position.set(x, y + .35, z);
+      root.scale.setScalar(scale);
+      root.rotation.y = pose === "welcome" ? 0 : Math.PI;
+      parent.add(root);
+      const person = {
+        root, pose, phase: people.length * 1.73, baseX: x, baseY: y + .35,
+        baseZ: z, scale, variant, mixer: null, model: null, actions: {}, activeAction: null
       };
-      makeArm(armL, -1); makeArm(armR, 1);
-      const legL = new THREE.Group(); legL.position.set(-.13, 1.04, 0); root.add(legL);
-      const legR = new THREE.Group(); legR.position.set(.13, 1.04, 0); root.add(legR);
-      const makeLeg = (leg) => {
-        const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(.105, .34, 4, 8), mat.trousers);
-        thigh.position.y = -.25; leg.add(thigh);
-        const knee = new THREE.Mesh(new THREE.SphereGeometry(.095, 10, 8), mat.trousers);
-        knee.position.y = -.47; leg.add(knee);
-        const shin = new THREE.Mesh(new THREE.CapsuleGeometry(.078, .32, 4, 8), mat.trousers);
-        shin.position.y = -.68; leg.add(shin);
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(.19, .11, .32), mat.shoe);
-        foot.position.set(0, -.91, .09); leg.add(foot);
-      };
-      makeLeg(legL); makeLeg(legR);
-      const person = { root, head, armL, armR, legL, legR, pose, phase: Math.random() * 6.28, baseY: y };
-      robots.push(person);
-      if (pose === "sit") {
-        legL.rotation.x = -1.18; legR.rotation.x = -1.18;
-        legL.position.y = .72; legR.position.y = .72;
-        armL.rotation.x = -1.05; armR.rotation.x = -1.05;
-        root.position.y = y - .22;
-      } else if (pose === "talk") {
-        armL.rotation.z = -.35; armR.rotation.z = .35;
-      }
+      people.push(person);
+      const url = characterUrls[(variant + (pose === "welcome" ? 3 : 0)) % characterUrls.length];
+      getCharacter(url).then((gltf) => {
+        const model = cloneSkeleton(gltf.scene);
+        model.traverse((node) => {
+          if (node.isMesh) {
+            node.castShadow = true;
+            node.receiveShadow = true;
+            if (node.material) {
+              const mats = Array.isArray(node.material) ? node.material : [node.material];
+              mats.forEach((material) => {
+                material.metalness = Math.min(material.metalness || 0, .12);
+                material.roughness = Math.max(material.roughness || 0, .58);
+              });
+            }
+          }
+        });
+        root.add(model);
+        person.model = model;
+        person.mixer = new THREE.AnimationMixer(model);
+        gltf.animations.forEach((clip) => {
+          const action = person.mixer.clipAction(clip);
+          person.actions[clip.name.toLowerCase()] = action;
+        });
+        const wanted = pose === "walk" ? "walk" : "idle";
+        const chosen = Object.entries(person.actions).find(([name]) => name.includes(wanted))
+          || Object.entries(person.actions)[0];
+        if (chosen) {
+          person.activeAction = chosen[1];
+          person.activeAction.reset().fadeIn(.35).play();
+        }
+      }).catch((error) => {
+        console.warn("Could not load office character model:", url, error);
+      });
       return person;
     };
+
     // Main corridor: proper ceiling, floor, architectural lighting and repeated door bays.
     box(world, 5.8, .3, 88, mat.dark, 0, -3.2, -31);
     box(world, 5.8, .18, 88, mat.wall, 0, 4.95, -31);
@@ -219,8 +231,9 @@ export default function SceneCanvas() {
       { name: "Client Meeting Room", z: -57, side: -1, kind: "meeting" }
     ];
 
+    const roomGroups = {};
     roomData.forEach((room, index) => {
-      const g = new THREE.Group(); g.position.z = room.z; world.add(g);
+      const g = new THREE.Group(); g.position.z = room.z; world.add(g); roomGroups[room.kind] = g;
       const s = room.side, inner = s * 3.12, outer = s * 10.1, center = s * 6.55;
       const accent = index % 2 ? mat.blue : mat.orange;
       const roomFloor = room.kind === "reception" || room.kind === "meeting" ? mat.oak
@@ -264,7 +277,7 @@ export default function SceneCanvas() {
         }
         box(g, .1, .1, 7.7, mat.metal, outer - s * .18, -2.15, 0, false);
         box(g, .1, .1, 7.7, mat.metal, outer - s * .18, 3.45, 0, false);
-      } else if (room.kind === "web" || room.kind === "product") {
+      } else if (false && (room.kind === "web" || room.kind === "product")) {
         // Felt acoustic panels and wall-mounted pinboards behind the work pods.
         for (let panel = 0; panel < 4; panel++) {
           box(g, .08, 1.35, 1.1, panel % 2 ? mat.blue : mat.dark, outer - s * .14, 1.4, -3.4 + panel * 2.1, false);
@@ -297,7 +310,7 @@ export default function SceneCanvas() {
         box(g, 1.45, .6, .8, mat.walnut, center + 2, -2.3, .7);
         box(g, 1.55, .12, .9, mat.oak, center - 2, -1.96, .7);
         box(g, 1.55, .12, .9, mat.oak, center + 2, -1.96, .7);
-        makeRobot(g, center + .2, -3.35, -.5, "welcome", .92);
+        makePerson(g, center + .2, -3.35, -.5, "welcome", .92);
       } else if (room.kind === "web" || room.kind === "product") {
         // Work pods with desk, ergonomic chairs, monitors and laptop screens.
         for (let desk = 0; desk < 3; desk++) {
@@ -314,7 +327,7 @@ export default function SceneCanvas() {
           cylinder(g, .36, .42, .14, mat.dark, dx, -2.42, dz + 1.0);
           cylinder(g, .08, .1, .82, mat.metal, dx, -2.0, dz + 1.0);
           box(g, .58, .66, .16, mat.dark, dx, -1.52, dz + 1.2);
-          makeRobot(g, dx, -3.0, dz + .8, room.kind === "web" ? "type" : "review", .82 + (desk % 2) * .05);
+          makePerson(g, dx, -3.0, dz + .8, room.kind === "web" ? "type" : "review", .82 + (desk % 2) * .05);
         }
         addMonitor(g, center, 1.55, -4.35, 3.5, 1.85, true);
         box(g, 4.8, .12, .65, mat.dark, center, -2.45, -4.05);
@@ -330,9 +343,9 @@ export default function SceneCanvas() {
         }
         box(g, 4.8, .32, .75, mat.metal, center, -2.62, 2.25);
         for (let i = 0; i < 8; i++) cylinder(g, .12, .12, .7, mat.dark, center - 2.0 + i * .57, -2.39, 2.25, Math.PI / 2);
-        makeRobot(g, center - 1.5, -3.35, .2, "monitor", .9);
-        makeRobot(g, center + 1.6, -3.35, 1.25, "talk", .9);
-        makeRobot(g, center + .15, -3.35, 2.45, "talk", .86, 1);
+        makePerson(g, center - 1.5, -3.35, .2, "monitor", .9);
+        makePerson(g, center + 1.6, -3.35, 1.25, "talk", .9);
+        makePerson(g, center + .15, -3.35, 2.45, "talk", .86, 1);
       } else if (room.kind === "server") {
         // A dedicated, illuminated rack aisle with raised floor and cooling units.
         box(g, 6.2, .18, 8.8, mat.dark, center, -2.86, 0);
@@ -348,7 +361,7 @@ export default function SceneCanvas() {
             for (let led = 0; led < 3; led++) sphere(g, .025, mat.cyan, x + .28 + led * .12, y, .75, 1, 1, .4);
           }
         }
-        makeRobot(g, center - 2.35, -3.35, 3.05, "monitor", .85);
+        makePerson(g, center - 2.35, -3.35, 3.05, "monitor", .85);
         addMonitor(g, center, 1.45, -4.45, 2.8, 1.55, true);
       } else if (room.kind === "meeting") {
         // Boardroom with long table, eight chairs, presentation wall and collaborative robot group.
@@ -365,15 +378,30 @@ export default function SceneCanvas() {
         addMonitor(g, center, 1.48, -4.48, 3.6, 1.8, true);
         addLaptop(g, center - 1.25, -1.5, -.25);
         addLaptop(g, center + 1.15, -1.5, -.25);
-        makeRobot(g, center - 1.55, -3.35, -1.0, "talk", .84);
-        makeRobot(g, center, -3.35, 1.45, "talk", .84);
-        makeRobot(g, center + 1.55, -3.35, -1.0, "talk", .84);
+        makePerson(g, center - 1.55, -3.35, -1.0, "talk", .84);
+        makePerson(g, center, -3.35, 1.45, "talk", .84);
+        makePerson(g, center + 1.55, -3.35, -1.0, "talk", .84);
       }
     });
 
+    // Real office workstation set (CC0): detailed desks, task chairs, monitors,
+    // acoustic phone booth, printer and breakout furniture. Reused across the two engineering rooms.
+    const officeSetUrl = "https://cdn.3dassets.dev/assets/17066/v1/model.glb";
+    characterLoader.load(officeSetUrl, (gltf) => {
+      ["web", "product"].forEach((kind) => {
+        const room = roomGroups[kind];
+        if (!room) return;
+        const officeSet = gltf.scene.clone(true);
+        officeSet.scale.setScalar(.7);
+        officeSet.position.set(6.9, -2.95, 0);
+        room.add(officeSet);
+      });
+    }, undefined, (error) => console.warn("Office furniture set could not be loaded:", error));
+
     // Two mobile assistants circulate through the gallery rather than remaining frozen props.
-    const corridorWalkers = [makeRobot(world, -.85, -3.35, 8, "walk", .9), makeRobot(world, .85, -3.35, -18, "walk", .88)];
-    corridorWalkers[1].root.rotation.y = Math.PI;
+    const corridorWalkers = [makePerson(world, -.85, -3.35, 8, "walk", .9, 0), makePerson(world, .85, -3.35, -18, "walk", .88, 1)];
+    corridorWalkers[0].root.rotation.y = Math.PI;
+    corridorWalkers[1].root.rotation.y = 0;
 
     // Camera path has a full room visit for every section: approach, cross threshold,
     // explore the interior, turn back, exit the same doorway, then continue down gallery.
@@ -430,54 +458,55 @@ export default function SceneCanvas() {
       const t = lookPath.getPointAt(currentProgress);
       camera.position.set(p.x + pointerX, p.y + pointerY, p.z);
       camera.lookAt(t);
+      const delta = clock.getDelta();
       const time = clock.elapsedTime;
-      robots.forEach((r) => {
-        const wave = Math.sin(time * 2.1 + r.phase);
-        if (r.pose === "walk") {
-          r.legL.rotation.x = Math.sin(time * 3.2 + r.phase) * .42;
-          r.legR.rotation.x = -Math.sin(time * 3.2 + r.phase) * .42;
-          r.armL.rotation.x = -r.legL.rotation.x * .55;
-          r.armR.rotation.x = -r.legR.rotation.x * .55;
-          r.root.position.y = r.baseY + Math.abs(wave) * .035;
-        } else if (r.pose === "sit" || r.pose === "type" || r.pose === "review") {
-          // Seated work: alternating keystrokes, screen checks and subtle posture shifts.
-          const typing = Math.sin(time * 5.2 + r.phase);
-          r.armL.rotation.x = -1.08 + typing * .09;
-          r.armR.rotation.x = -1.08 + Math.cos(time * 5.7 + r.phase) * .09;
-          r.armL.rotation.z = -.08 + Math.sin(time * 2.1 + r.phase) * .035;
-          r.armR.rotation.z = .08 + Math.cos(time * 2.3 + r.phase) * .035;
-          r.head.rotation.x = (r.pose === "review" ? -.06 : 0) + Math.sin(time * .75 + r.phase) * .045;
-          r.head.rotation.y = Math.sin(time * .48 + r.phase) * .055;
-          r.root.rotation.z = Math.sin(time * .65 + r.phase) * .012;
-        } else if (r.pose === "monitor") {
-          // Systems operator looks between equipment and status displays.
-          r.armL.rotation.x = -.18 + Math.sin(time * 1.1 + r.phase) * .08;
-          r.armR.rotation.x = -.52 + Math.sin(time * 1.45 + r.phase) * .16;
-          r.armR.rotation.z = -.18 + Math.sin(time * 1.3 + r.phase) * .12;
-          r.head.rotation.y = Math.sin(time * .55 + r.phase) * .2;
-          r.head.rotation.x = Math.sin(time * .8 + r.phase) * .035;
-        } else if (r.pose === "welcome") {
-          // Reception greeting with a relaxed, repeating welcome gesture.
-          r.armL.rotation.x = -.12 + Math.sin(time * 1.4 + r.phase) * .06;
-          r.armR.rotation.x = -.28 + Math.sin(time * 1.7 + r.phase) * .12;
-          r.armR.rotation.z = -.72 + Math.sin(time * 1.6 + r.phase) * .1;
-          r.head.rotation.y = Math.sin(time * .45 + r.phase) * .13;
-          r.head.rotation.x = Math.sin(time * .8 + r.phase) * .025;
-        } else {
-          // Collaborative discussion with alternating gestures and attentive head movement.
-          r.armL.rotation.z = -.45 + Math.sin(time * 1.8 + r.phase) * .12;
-          r.armR.rotation.z = .45 - Math.sin(time * 1.8 + r.phase) * .12;
-          r.armL.rotation.x = -.12 + Math.sin(time * 1.5 + r.phase) * .12;
-          r.armR.rotation.x = -.12 + Math.cos(time * 1.6 + r.phase) * .12;
-          r.head.rotation.y = Math.sin(time * .8 + r.phase) * .12;
-          r.head.rotation.x = Math.sin(time * 1.1 + r.phase) * .04;
+      people.forEach((person) => {
+        if (person.mixer) person.mixer.update(delta);
+        if (person.pose === "walk" && !corridorWalkers.includes(person)) {
+          const travel = time * .42 + person.phase;
+          person.root.position.x = person.baseX + Math.sin(travel) * .62;
+          person.root.position.z = person.baseZ + Math.cos(travel) * .34;
+          person.root.rotation.y = Math.atan2(Math.cos(travel) * .34, Math.cos(travel) * .62) + Math.PI;
+        }
+        if (!person.model) return;
+        const findBones = (part) => {
+          const matches = [];
+          person.model.traverse((node) => {
+            if (node.isBone && node.name.toLowerCase().includes(part.toLowerCase())) matches.push(node);
+          });
+          return matches;
+        };
+        if (person.pose === "type" || person.pose === "review") {
+          const arms = findBones("upperarm");
+          arms.forEach((bone, index) => {
+            bone.rotation.z = (index % 2 ? -1 : 1) * (.12 + Math.sin(time * 3.8 + person.phase) * .055);
+          });
+          const head = findBones("head")[0];
+          if (head) head.rotation.x = .05 + Math.sin(time * .7 + person.phase) * .035;
+        } else if (person.pose === "talk") {
+          const arms = findBones("upperarm");
+          arms.forEach((bone, index) => {
+            bone.rotation.z = (index % 2 ? -1 : 1) * (.18 + Math.sin(time * 1.7 + person.phase) * .16);
+          });
+          const head = findBones("head")[0];
+          if (head) head.rotation.y = Math.sin(time * .55 + person.phase) * .13;
+        } else if (person.pose === "welcome") {
+          const arms = findBones("upperarm");
+          if (arms[0]) arms[0].rotation.z = .35 + Math.sin(time * 1.4 + person.phase) * .12;
+          const head = findBones("head")[0];
+          if (head) head.rotation.y = Math.sin(time * .45 + person.phase) * .12;
+        } else if (person.pose === "monitor") {
+          const arms = findBones("upperarm");
+          if (arms[0]) arms[0].rotation.z = .12 + Math.sin(time * 1.1 + person.phase) * .08;
+          const head = findBones("head")[0];
+          if (head) head.rotation.y = Math.sin(time * .5 + person.phase) * .18;
         }
       });
-      corridorWalkers.forEach((r, i) => {
+      corridorWalkers.forEach((person, i) => {
         const z = 9 - ((time * (i ? 1.15 : .82) + i * 17) % 68);
-        r.root.position.z = z;
-        r.root.position.x = (i ? .82 : -.82) + Math.sin(time * .5 + i) * .12;
-        r.root.rotation.y = i ? Math.PI : 0;
+        person.root.position.z = z;
+        person.root.position.x = (i ? .82 : -.82) + Math.sin(time * .5 + i) * .12;
+        person.root.rotation.y = i ? 0 : Math.PI;
       });
       renderer.render(scene, camera);
     };
@@ -495,6 +524,7 @@ export default function SceneCanvas() {
           list.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
         }
       });
+      characterCache.clear();
       renderer.dispose();
       renderer.domElement.remove();
     };
